@@ -1657,8 +1657,13 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
     <a href="./international-dropshipping-partners.html">International dropshipping partners</a>
     <a href="#affiliates" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
     <a href="./advertise.html">Advertise With Us</a>
-    <a href="#currency" onclick="showSection('currencySettings');closeMenu();return false">Change currency</a>
-    <a href="#payments" onclick="showSection('payments');closeMenu();return false">Payment help</a>
+    <details class="nav-more">
+      <summary>Settings</summary>
+      <div class="nav-more-menu">
+        <a href="#currency" onclick="showSection('currencySettings');closeMenu();return false">🌍 Change currency</a>
+        <a href="#payments" onclick="showSection('payments');closeMenu();return false">💳 Payment help</a>
+      </div>
+    </details>
     <a href="#adminPanel" id="adminNavLink" class="admin-only" hidden style="display:none" onclick="showSection('adminPanel');closeMenu();return false">Admin panel</a>
     <a href="#adminPanel" id="navAffiliateManagement" class="admin-only" hidden style="display:none" onclick="openExternalAffiliateManagement();closeMenu();return false">Affiliate Management</a>
     <a href="#recommendedDeals" id="navRecommendedDeals" hidden style="display:none" onclick="showSection('recommendedDeals');loadExternalAffiliateDeals();closeMenu();return false">Recommended Deals</a>
