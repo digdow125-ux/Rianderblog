@@ -2210,9 +2210,16 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
   <div class="admin-overview-intro"><div><span class="admin-kicker">POPULAR CONTENT</span><h3>Most visited pages</h3><p>Latest page recorded for unique visitors active in the last 30 days.</p></div></div>
   <div id="visitorPagesChart" aria-label="Bar chart of most visited pages" style="display:grid;gap:12px;padding:16px;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:12px"><p class="small-note">Loading page popularity chart…</p></div>
   <div class="table-wrap"><table><thead><tr><th>Page</th><th>Visits</th></tr></thead><tbody id="visitorTopPages"><tr><td colspan="2">Loading…</td></tr></tbody></div>
-  <div class="admin-overview-intro"><div><span class="admin-kicker">UNIQUE VISITOR RECORDS</span><h3>Visitors detected by IP</h3><p>Each IP-based visitor is listed once, with first and latest visit times.</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Visitor ID (hashed)</th><th>First seen</th><th>Last seen</th><th>Latest page</th></tr></thead><tbody id="visitorRecords"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
-  <p class="small-note">Visitors are deduplicated using a one-way HMAC of the connecting IP address. The raw IP address is not stored or displayed. People sharing the same public Wi-Fi or network may appear as one visitor; changing networks may create a separate visitor record.</p>
+  <details id="visitorRecordsDropdown" style="margin-top:18px;background:#fff;border:1px solid #dfe6ef;border-radius:12px;overflow:hidden">
+    <summary style="cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;color:#173b63;display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span>UNIQUE VISITOR RECORDS · Visitors detected by IP</span><span aria-hidden="true" style="font-size:20px;color:#f47b20">▾</span>
+    </summary>
+    <div style="padding:0 14px 14px">
+      <p class="small-note">Tap the heading above to expand or hide the visitor records.</p>
+      <div class="table-wrap"><table><thead><tr><th>Visitor ID (hashed)</th><th>First seen</th><th>Last seen</th><th>Latest page</th></tr></thead><tbody id="visitorRecords"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+      <p class="small-note">For privacy, the raw IP address is not stored or displayed. These are anonymous, hashed visitor IDs based on IP addresses. People sharing the same public Wi-Fi or network may appear as one visitor; changing networks may create a separate visitor record.</p>
+    </div>
+  </details>
   <p class="small-note" id="visitorAnalyticsStatus" role="status">Visitor tracking is being prepared…</p>
 </section>
 
