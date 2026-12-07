@@ -1693,6 +1693,8 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
       </div>
     </details>
     <a href="#visitorAnalyticsPanel" id="navWebsiteAnalytics" class="admin-only" hidden style="display:none" onclick="showSection('visitorAnalyticsPanel');loadVisitorAnalytics();closeMenu();return false">Website Analytics</a>
+    <a href="#adminPanel" id="navAffiliateManagement" class="admin-only" hidden style="display:none" onclick="openExternalAffiliateManagement();closeMenu();return false">Affiliate Management</a>
+    <a href="#recommendedDeals" id="navRecommendedDeals" hidden style="display:none" onclick="showSection('recommendedDeals');loadExternalAffiliateDeals();closeMenu();return false">Recommended Deals</a>
     <details class="nav-more">
       <summary>Settings</summary>
       <div class="nav-more-menu">
@@ -1701,8 +1703,6 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
       </div>
     </details>
     <a href="#adminPanel" id="adminNavLink" class="admin-only" hidden style="display:none" onclick="showSection('adminPanel');closeMenu();return false">Admin panel</a>
-    <a href="#adminPanel" id="navAffiliateManagement" class="admin-only" hidden style="display:none" onclick="openExternalAffiliateManagement();closeMenu();return false">Affiliate Management</a>
-    <a href="#recommendedDeals" id="navRecommendedDeals" hidden style="display:none" onclick="showSection('recommendedDeals');loadExternalAffiliateDeals();closeMenu();return false">Recommended Deals</a>
     <a href="#staffPanel" id="navStaffPanel" hidden style="display:none" onclick="showSection('staffPanel');closeMenu();return false">Staff panel</a>
   </div>
 </nav>
