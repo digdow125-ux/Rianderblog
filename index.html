@@ -2204,10 +2204,12 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
     <div class="market-card"><h3 id="visitorTodayVisits">—</h3><p>Unique visitors today</p></div>
     <div class="market-card"><h3 id="visitorTodayUnique">—</h3><p>Unique visitors this week</p></div>
   </div>
-  <div class="admin-overview-intro"><div><span class="admin-kicker">TRAFFIC ACTIVITY</span><h3>Last 7 days</h3><p>Daily unique IP-based visitors. Repeat visits from the same IP are merged.</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Unique IP visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="3">Loading visitor statistics…</td></tr></tbody></table></div>
+  <div class="admin-overview-intro"><div><span class="admin-kicker">TRAFFIC ACTIVITY</span><h3>Visitor trend · last 7 days</h3><p>Daily unique IP-based visitors. Bars update from your recorded visitor data.</p></div></div>
+  <div id="visitorDailyChart" aria-label="Bar chart of daily unique visitors" style="display:flex;align-items:flex-end;gap:10px;min-height:210px;padding:18px 12px 8px;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:12px;overflow-x:auto"><p class="small-note">Loading visitor chart…</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Unique IP visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Loading visitor statistics…</td></tr></tbody></table></div>
   <div class="admin-overview-intro"><div><span class="admin-kicker">POPULAR CONTENT</span><h3>Most visited pages</h3><p>Latest page recorded for unique visitors active in the last 30 days.</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Page</th><th>Visits</th></tr></thead><tbody id="visitorTopPages"><tr><td colspan="2">Loading…</td></tr></tbody></table></div>
+  <div id="visitorPagesChart" aria-label="Bar chart of most visited pages" style="display:grid;gap:12px;padding:16px;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:12px"><p class="small-note">Loading page popularity chart…</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Page</th><th>Visits</th></tr></thead><tbody id="visitorTopPages"><tr><td colspan="2">Loading…</td></tr></tbody></div>
   <div class="admin-overview-intro"><div><span class="admin-kicker">UNIQUE VISITOR RECORDS</span><h3>Visitors detected by IP</h3><p>Each IP-based visitor is listed once, with first and latest visit times.</p></div></div>
   <div class="table-wrap"><table><thead><tr><th>Visitor ID (hashed)</th><th>First seen</th><th>Last seen</th><th>Latest page</th></tr></thead><tbody id="visitorRecords"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
   <p class="small-note">Visitors are deduplicated using a one-way HMAC of the connecting IP address. The raw IP address is not stored or displayed. People sharing the same public Wi-Fi or network may appear as one visitor; changing networks may create a separate visitor record.</p>
@@ -3054,6 +3056,21 @@ async function loadVisitorAnalytics(){
   set('visitorTotalVisits',Number(stats.total_visits||0).toLocaleString());
   set('visitorTodayVisits',Number(stats.today_visits||0).toLocaleString());
   set('visitorTodayUnique',Number(stats.week_visitors||0).toLocaleString());
+  const dailyData=stats.last_7_days||[];
+  const dailyChart=document.getElementById('visitorDailyChart');
+  if(dailyChart){
+   dailyChart.replaceChildren();
+   const max=Math.max(1,...dailyData.map(x=>Number(x.visitors||0)));
+   dailyData.forEach(day=>{
+    const value=Number(day.visitors||0),col=document.createElement('div');
+    col.style.cssText='flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:175px';
+    const number=document.createElement('strong');number.textContent=value.toLocaleString();number.style.cssText='font-size:12px;color:#173b63';
+    const bar=document.createElement('div');bar.style.cssText='width:min(100%,42px);height:'+Math.max(5,Math.round(value/max*125))+'px;background:linear-gradient(180deg,#f47b20,#173b63);border-radius:7px 7px 2px 2px';
+    const label=document.createElement('span');label.textContent=new Date(day.day+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'});label.style.cssText='font-size:11px;color:#526174';
+    col.append(number,bar,label);dailyChart.appendChild(col);
+   });
+   if(!dailyData.length)dailyChart.textContent='No visitor activity recorded yet.';
+  }
   const daily=document.getElementById('visitorDailyRows');
   if(daily){
    daily.replaceChildren();
@@ -3063,6 +3080,21 @@ async function loadVisitorAnalytics(){
     daily.appendChild(tr);
    });
    if(!daily.children.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=2;td.textContent='No IP-based visitors recorded yet.';tr.appendChild(td);daily.appendChild(tr);}
+  }
+  const pageData=stats.top_pages||[];
+  const pagesChart=document.getElementById('visitorPagesChart');
+  if(pagesChart){
+   pagesChart.replaceChildren();
+   const maxPage=Math.max(1,...pageData.map(x=>Number(x.visits||0)));
+   pageData.slice(0,8).forEach(page=>{
+    const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(90px,1fr) 3fr auto;gap:10px;align-items:center';
+    const name=document.createElement('span');name.textContent=String(page.page||'/');name.style.cssText='font-size:12px;overflow-wrap:anywhere;color:#24364d';
+    const track=document.createElement('div');track.style.cssText='height:13px;background:#e2eaf3;border-radius:20px;overflow:hidden';
+    const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+Math.max(2,Number(page.visits||0)/maxPage*100)+'%;background:#f47b20;border-radius:20px';track.appendChild(fill);
+    const count=document.createElement('strong');count.textContent=Number(page.visits||0).toLocaleString();count.style.cssText='font-size:12px;color:#173b63';
+    row.append(name,track,count);pagesChart.appendChild(row);
+   });
+   if(!pageData.length)pagesChart.textContent='No page activity recorded yet.';
   }
   const pages=document.getElementById('visitorTopPages');
   if(pages){
