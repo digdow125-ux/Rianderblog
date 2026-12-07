@@ -2207,15 +2207,17 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
   <div class="admin-overview-intro"><div><span class="admin-kicker">TRAFFIC ACTIVITY</span><h3>Visitor trend · last 7 days</h3><p>Daily unique IP-based visitors. Bars update from your recorded visitor data.</p></div></div>
   <div id="visitorDailyChart" aria-label="Bar chart of daily unique visitors" style="display:flex;align-items:flex-end;gap:10px;min-height:210px;padding:18px 12px 8px;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:12px;overflow-x:auto"><p class="small-note">Loading visitor chart…</p></div>
   <div class="table-wrap"><table><thead><tr><th>Date</th><th>Unique IP visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Loading visitor statistics…</td></tr></tbody></table></div>
-  <details id="visitorRecordsDropdown" style="margin-top:18px;background:#fff;border:1px solid #dfe6ef;border-radius:12px;overflow:hidden">
-    <summary style="cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;color:#173b63;display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <span>DETAILED VISITOR REPORTS · Pages and visitor records</span><span aria-hidden="true" style="font-size:20px;color:#f47b20">▾</span>
-    </summary>
-    <div style="padding:0 14px 14px">
-      <p class="small-note">Tap the heading above to show or hide the detailed tables.</p>
   <div class="admin-overview-intro"><div><span class="admin-kicker">POPULAR CONTENT</span><h3>Most visited pages</h3><p>Latest page recorded for unique visitors active in the last 30 days.</p></div></div>
   <div id="visitorPagesChart" aria-label="Bar chart of most visited pages" style="display:grid;gap:12px;padding:16px;background:#f5f8fc;border:1px solid #e1e8f0;border-radius:12px"><p class="small-note">Loading page popularity chart…</p></div>
   <div class="table-wrap"><table><thead><tr><th>Page</th><th>Visits</th></tr></thead><tbody id="visitorTopPages"><tr><td colspan="2">Loading…</td></tr></tbody></div>
+  <details id="visitorRecordsDropdown" style="margin-top:18px;background:#fff;border:1px solid #dfe6ef;border-radius:12px;overflow:hidden">
+    <summary style="cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;color:#173b63;display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span>UNIQUE VISITOR RECORDS · Visitors detected by IP</span><span aria-hidden="true" style="font-size:20px;color:#f47b20">▾</span>
+    </summary>
+    <div style="padding:0 14px 14px">
+      <p class="small-note">Tap the heading above to expand or hide the visitor records.</p>
+      <div class="table-wrap"><table><thead><tr><th>Visitor ID (hashed)</th><th>First seen</th><th>Last seen</th><th>Latest page</th></tr></thead><tbody id="visitorRecords"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+      <p class="small-note">For privacy, the raw IP address is not stored or displayed. These are anonymous, hashed visitor IDs based on IP addresses. People sharing the same public Wi-Fi or network may appear as one visitor; changing networks may create a separate visitor record.</p>
     </div>
   </details>
   <p class="small-note" id="visitorAnalyticsStatus" role="status">Visitor tracking is being prepared…</p>
