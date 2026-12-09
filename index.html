@@ -2600,12 +2600,12 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
   </div>
   <div class="rb-analytics-section-heading"><div><span class="admin-kicker">TRAFFIC OVERVIEW</span><h3>Visitor activity</h3><p>Daily unique visitors recorded over the last seven days.</p></div></div>
   <div class="rb-analytics-grid">
-    <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Traffic trend</h4><p>Daily visitor comparison</p></div><span class="rb-chart-key"><i></i> Visitors</span></div><div id="visitorDailyChart" class="rb-analytics-daily-chart" aria-label="Bar chart of daily unique visitors"><p class="small-note">Loading visitor chart…</p></div></article>
+    <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Traffic trend</h4><p>Daily visitor trend · last 7 days</p></div><span class="rb-chart-key"><i></i> Visitors</span></div><div id="visitorDailyChart" class="rb-analytics-daily-chart" aria-label="Line graph of daily unique visitors"><p class="small-note">Loading visitor chart…</p></div></article>
     <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Daily report</h4><p>Exact visitor totals by date</p></div></div><div class="rb-analytics-table-wrap"><table class="rb-analytics-table"><thead><tr><th>Date</th><th>Unique visitors</th></tr></thead><tbody id="visitorDailyRows"><tr><td colspan="2">Loading visitor statistics…</td></tr></tbody></table></div></article>
   </div>
   <div class="rb-analytics-section-heading"><div><span class="admin-kicker">CONTENT PERFORMANCE</span><h3>Most visited pages</h3><p>See which areas of RIANDERBLOG receive the most attention.</p></div></div>
   <div class="rb-analytics-grid">
-    <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Page popularity</h4><p>Top pages by recorded visitor activity</p></div></div><div id="visitorPagesChart" class="rb-analytics-pages-chart"><p class="small-note">Loading page popularity chart…</p></div></article>
+    <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Page popularity</h4><p>Page visits trend · most visited pages</p></div></div><div id="visitorPagesChart" class="rb-analytics-pages-chart"><p class="small-note">Loading page popularity chart…</p></div></article>
     <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Page report</h4><p>Visitor totals for each page</p></div></div><div class="rb-analytics-table-wrap"><table class="rb-analytics-table"><thead><tr><th>Page</th><th>Visitors</th></tr></thead><tbody id="visitorTopPages"><tr><td colspan="2">Loading…</td></tr></tbody></table></div></article>
   </div>
   <details id="visitorRecordsDropdown" class="rb-analytics-records"><summary><span><strong>Visitor records</strong><small>Private, hashed visitor IDs and visit timestamps</small></span><span class="rb-records-chevron">⌄</span></summary><div class="rb-records-content"><p class="small-note">Expand this section only when you need to inspect individual visitor records. Raw IP addresses are not stored or displayed.</p><div class="rb-analytics-table-wrap"><table class="rb-analytics-table"><thead><tr><th>Hashed visitor ID</th><th>First seen</th><th>Last seen</th><th>Latest page</th></tr></thead><tbody id="visitorRecords"><tr><td colspan="4">Loading…</td></tr></tbody></table></div><p class="small-note">People using the same public Wi-Fi or network may appear as one visitor. Changing networks may create a separate visitor record.</p></div></details>
@@ -8740,11 +8740,10 @@ async function loadAdminExecutiveInsights(){
 .rb-card-heading p{margin:4px 0 0;color:#8794a5;font-size:12px}
 .rb-chart-key{display:flex;align-items:center;gap:6px;color:#718096;font-size:11px;white-space:nowrap}
 .rb-chart-key i{background:#ed8a38}
-.rb-analytics-daily-chart{display:flex;align-items:flex-end;gap:clamp(6px,1.5vw,16px);min-height:220px;padding:18px 10px 8px;background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid #edf1f5;border-radius:10px;overflow-x:auto}
-.rb-analytics-daily-chart>div{flex:1;min-width:34px}
-.rb-analytics-daily-chart>div>div:nth-child(2){background:linear-gradient(180deg,#f29a4a,#24577f)!important}
-.rb-analytics-pages-chart{display:grid;gap:15px;min-height:160px;padding:8px 2px}
-.rb-analytics-pages-chart>div{grid-template-columns:minmax(85px,1fr) minmax(60px,2fr) auto!important;gap:10px!important}
+.rb-analytics-daily-chart,.rb-analytics-pages-chart{display:block;width:100%;min-height:220px;padding:14px 10px 8px;background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid #edf1f5;border-radius:10px;overflow:hidden}
+.rb-analytics-daily-chart svg,.rb-analytics-pages-chart svg{display:block;width:100%;height:auto;min-height:190px}
+.rb-chart-key i{display:inline-block;width:18px;height:3px;border-radius:4px;background:#e77d25;position:relative}
+.rb-chart-key i:after{content:'';position:absolute;width:7px;height:7px;border:2px solid #e77d25;background:#fff;border-radius:50%;left:6px;top:-4px}
 .rb-analytics-table-wrap{width:100%;overflow-x:auto;border:1px solid #edf1f5;border-radius:10px}
 .rb-analytics-table{width:100%;border-collapse:collapse;min-width:260px;background:#fff}
 .rb-analytics-table th{padding:12px 14px;background:#f4f7fb;color:#52657c;text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
