@@ -181,10 +181,19 @@ async function submitAuth(){
    const confirmNew=document.getElementById("confirmPassword").value;
    if(password.length<6)throw new Error("Your new password must contain at least 6 characters.");
    if(password!==confirmNew)throw new Error("The new passwords do not match.");
-   const {error}=await db.auth.updateUser({password});
-   if(error)throw error;
-   say("Your password has been changed. Please sign in with your new password.",true);
-   setMode("signin");return;
+   // The recovery link must establish a valid Supabase session before the password can be updated.
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!sessionData?.session){
+    throw new Error("This password-reset link has expired or was not verified. Please request a new reset email and open the newest link in the same browser.");
+   }
+   const {data:updateData,error:updateError}=await db.auth.updateUser({password});
+   if(updateError)throw updateError;
+   if(!updateData?.user)throw new Error("Supabase did not confirm the password update. Please try again.");
+   await db.auth.signOut();
+   setMode("signin");
+   say("Your password has been updated successfully. You can now sign in using your new password.",true);
+   return;
   }
   if(mode==="signup"){
    const selectedType=document.querySelector('input[name="accountType"]:checked').value;
@@ -248,8 +257,15 @@ async function signInWithGoogle(){
 async function sendPasswordReset(){
  const email=document.getElementById("email").value.trim();
  if(!email){say("Enter your account email address first.");document.getElementById("email").focus();return;}
- try{const redirectTo=location.origin+location.pathname+"?mode=recovery";const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;say("If an account exists for that email, a password reset link has been sent. Check your Inbox and Spam/Junk folder.",true);}
- catch(e){say(e?.message||String(e));}
+ const button=document.querySelector('#forgotPasswordRow button');
+ if(button){button.disabled=true;button.textContent="Sending reset link…";}
+ try{
+  const redirectTo=location.origin+location.pathname+"?mode=recovery";
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  say("If an account exists for that email, a password-reset link has been sent. Open the newest email link in this same browser. If it is filtered into Spam, mark it as Not spam.",true);
+ }catch(e){say(e?.message||String(e));}
+ finally{if(button){button.disabled=false;button.textContent="Forgot password?";}}
 }
 async function resendConfirmation(){
  const email=document.getElementById("email").value.trim();if(!email){say("Enter your email address first.");return;}
