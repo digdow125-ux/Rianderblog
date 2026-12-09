@@ -4530,20 +4530,20 @@ function addToCart(id) {
   saveCart();alert('Product added to your cart!');
 }
 
-function changeQuantity(id,amount) {
-  const item = cart.find(x => String(x.id) === String(id));
+function changeQuantity(id,amount,colour='') {
+  const item = cart.find(x => String(x.id) === String(id) && (x.selected_colour||'')===colour);
   if (!item) return;
 
   const minimumOrder=Math.max(1,Number(item.minimum_order_quantity||1));
   const nextQuantity=item.quantity+amount;
-  if(nextQuantity<minimumOrder){alert('Minimum order for this product is '+minimumOrder+' unit(s). Use Remove to remove it from your cart.');return;}
-  if(nextQuantity>Number(item.stock_quantity||0)){alert('Only '+Number(item.stock_quantity||0)+' unit(s) are available.');return;}
+  if(nextQuantity<minimumOrder){alert('Minimum order for this version is '+minimumOrder+' unit(s). Use Remove to remove it from your cart.');return;}
+  if(nextQuantity>Number(item.stock_quantity||0)){alert('Only '+Number(item.stock_quantity||0)+' unit(s) are available for this version.');return;}
   item.quantity=nextQuantity;
   saveCart();
 }
 
-function removeFromCart(id) {
-  cart = cart.filter(x => String(x.id) !== String(id));
+function removeFromCart(id,colour='') {
+  cart = cart.filter(x => !(String(x.id) === String(id) && (x.selected_colour||'')===colour));
   saveCart();
 }
 
