@@ -5941,6 +5941,31 @@ async function getCurrentApprovedSupplier(){
   return {user,supplier:data};
 }
 
+function renderSupplierVariantRows(variants){
+ const box=document.getElementById('supplierVariantRows');if(!box)return;box.innerHTML='';
+ const rows=Array.isArray(variants)&&variants.length?variants:[{name:'',price:'',stock:'',image_url:''}];
+ rows.forEach(v=>addSupplierVariantRow(v));
+}
+function addSupplierVariantRow(v={}){
+ const box=document.getElementById('supplierVariantRows');if(!box)return;if(box.children.length>=20){alert('You can add up to 20 versions.');return;}
+ const row=document.createElement('div');row.className='supplier-variant-row';
+ row.innerHTML='<label>Colour / version<input class="variant-name" maxlength="60" placeholder="e.g. White" value="'+escapeHTML(v.name||v.colour||'')+'"></label><label>Price<input class="variant-price" type="number" min="0.01" step="0.01" placeholder="Price for this version" value="'+escapeHTML(v.price??'')+'"></label><label>Stock quantity<input class="variant-stock" type="number" min="0" step="1" placeholder="Available units" value="'+escapeHTML(v.stock??'')+'"></label><label>Picture for this version<input class="variant-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label><input class="variant-existing-image" type="hidden" value="'+escapeHTML(v.image_url||'')+'"><div class="variant-current-image">'+(v.image_url?'<img src="'+escapeHTML(v.image_url)+'" alt="Current version picture">':'')+'</div><button type="button" class="remove" onclick="this.closest(\'.supplier-variant-row\').remove()">Remove version</button>';
+ box.appendChild(row);
+}
+async function collectSupplierVariants(user){
+ const rows=[...document.querySelectorAll('#supplierVariantRows .supplier-variant-row')],out=[];
+ for(const row of rows){
+  const name=row.querySelector('.variant-name').value.trim(),priceText=row.querySelector('.variant-price').value,stockText=row.querySelector('.variant-stock').value,file=row.querySelector('.variant-image').files[0],old=row.querySelector('.variant-existing-image').value;
+  if(!name&&!priceText&&!stockText&&!file&&!old)continue;
+  const price=Number(priceText),stock=Number(stockText);
+  if(!name||!priceText||!Number.isFinite(price)||price<=0||stockText===''||!Number.isInteger(stock)||stock<0)throw new Error('For every version, enter its name, price and available stock quantity.');
+  if(file&&file.size>5*1024*1024)throw new Error('Each version picture must be 5 MB or smaller.');
+  let image_url=old;if(file)image_url=await uploadProductImage(file,user.id);
+  if(!image_url)throw new Error('Upload a picture for '+name+'.');
+  out.push({id:'variant-'+out.length+'-'+Date.now(),name,price,stock,image_url});
+ }
+ return out;
+}
 function clearSupplierProductForm(){
   [
     'supplierProductId',
