@@ -8713,7 +8713,21 @@ async function loadAdminExecutiveInsights(){
   nav[aria-label="Main navigation"] #navLinks .nav-more:not([open]) > .nav-more-menu {
     display:none!important;
   }
-  nav[aria-label
+  nav[aria-label="Main navigation"] #navLinks .nav-more[open] > .nav-more-menu {
+    display:flex!important; position:static!important; float:none!important;
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    max-height:none!important; height:auto!important; overflow:visible!important;
+    transform:none!important; margin:3px 0 7px!important; box-sizing:border-box!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks > .nav-more {
+    position:relative!important; flex:0 0 auto!important; height:auto!important;
+    min-height:0!important; overflow:visible!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks > .nav-more > summary {position:relative!important}
+}
+</style>
+
+<style id="rianderblog-management-analytics-styles">
 /* RIANDERBLOG management analytics workspace */
 .rb-analytics{max-width:1480px!important;margin:18px auto!important;padding:clamp(14px,2.4vw,30px)!important;background:#f5f7fb!important;border:1px solid #e5eaf1!important;border-radius:20px!important;color:#172b45}
 .rb-analytics-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:clamp(18px,3vw,30px);background:linear-gradient(120deg,#102d50,#1d4b72);border-radius:16px;color:#fff}
@@ -8774,4 +8788,5 @@ async function loadAdminExecutiveInsights(){
   }
   nav[aria-label="Main navigation"] #navLinks > .nav-more > summary {position:relative!important}
 }
+
 </style>
