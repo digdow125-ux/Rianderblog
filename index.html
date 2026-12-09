@@ -7879,21 +7879,139 @@ document.addEventListener('DOMContentLoaded',function(){
 </style>
 
 <script>
+window.marketplaceAffiliateCommissionRows = [];
+window.marketplaceAffiliateCode = "";
 async function loadMarketplaceAffiliateDashboard(){
- const box=document.getElementById("marketplaceAffiliateDashboardContent");if(!box)return;box.textContent="Loading your affiliate account…";
- try{const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user){box.innerHTML='<p>Please sign in to view your affiliate dashboard.</p><a class="primary" href="./account.html?mode=signin">Sign in</a>';return;}
- const [appResult,affResult]=await Promise.all([db.from("affiliate_applications").select("id,status").eq("user_id",user.id).maybeSingle(),db.from("affiliates").select("id,affiliate_code,status").eq("user_id",user.id).maybeSingle()]);if(appResult.error)throw appResult.error;if(affResult.error)throw affResult.error;const app=appResult.data,affiliate=affResult.data;
- if(!affiliate||affiliate.status!=="active"){const status=app?.status||"not_submitted";box.innerHTML='<div class="listing"><h3>Affiliate application status</h3><p><strong>'+escapeHTML(status.replaceAll("_"," ").toUpperCase())+'</strong></p><p>'+(status==="pending"?"Your application is waiting for RIANDERBLOG review. Your referral link will be available after approval.":status==="rejected"?"Your application was not approved. Please contact RIANDERBLOG support if you need clarification.":"Select Affiliate during registration to apply for the programme.")+'</p></div>';return;}
- const {data:rows,error}=await db.from("affiliate_commissions").select("id,order_id,amount,currency,status,created_at,payout_reference").eq("affiliate_user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error)throw error;const commissions=rows||[],sum=state=>commissions.filter(x=>state.includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const link=location.origin+location.pathname+"?aff="+encodeURIComponent(affiliate.affiliate_code);const money=states=>{const totals={};commissions.filter(x=>states.includes(x.status)).forEach(x=>{const currency=x.currency||"MWK";totals[currency]=(totals[currency]||0)+Number(x.amount||0);});return Object.entries(totals).map(([currency,amount])=>currency+" "+amount.toFixed(2)).join(" · ")||"0.00";};
- box.innerHTML='<div class="market-grid admin-stat-grid"><div class="market-card"><h3>'+money(["pending"])+'</h3><p>Pending commission</p></div><div class="market-card"><h3>'+money(["approved"])+'</h3><p>Approved commission</p></div><div class="market-card"><h3>'+money(["paid"])+'</h3><p>Total paid</p></div><div class="market-card"><h3>'+commissions.length+'</h3><p>Recorded sales</p></div></div><div class="listing"><h3>Your affiliate referral link</h3><p><code>'+escapeHTML(link)+'</code></p><button type="button" class="primary" onclick="copyMarketplaceAffiliateLink()">Copy referral link</button><p class="small-note">Share this link. Your commission is 5% of qualifying product sales and is recorded only after payment and order approval.</p></div><div class="listing"><h3>Commission history</h3>'+(commissions.length?'<div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Commission</th><th>Status</th><th>Date</th></tr></thead><tbody>'+commissions.map(x=>'<tr><td>'+escapeHTML(String(x.order_id).slice(0,8))+'</td><td>'+escapeHTML(x.currency||"MWK")+' '+Number(x.amount||0).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+escapeHTML(new Date(x.created_at).toLocaleDateString())+'</td></tr>').join("")+'</tbody></table></div>':'<p class="small-note">No qualifying sales have been recorded yet.</p>')+'</div>';
- }catch(e){console.error("Affiliate dashboard error:",e);box.textContent="Could not load your affiliate dashboard: "+(e.message||e);}
+ const box=document.getElementById("marketplaceAffiliateDashboardContent");if(!box)return;
+ box.innerHTML='<p class="small-note">Loading your affiliate performance…</p>';
+ try{
+  const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;
+  if(!user){box.innerHTML='<div class="listing"><h3>Sign in required</h3><p>Please sign in to view your affiliate earnings and performance.</p><a class="primary" href="./account.html?mode=signin">Sign in</a></div>';return;}
+  const [appResult,affResult]=await Promise.all([
+   db.from("affiliate_applications").select("id,status").eq("user_id",user.id).maybeSingle(),
+   db.from("affiliates").select("id,affiliate_code,status").eq("user_id",user.id).maybeSingle()
+  ]);
+  if(appResult.error)throw appResult.error;if(affResult.error)throw affResult.error;
+  const app=appResult.data,affiliate=affResult.data;
+  if(!affiliate||affiliate.status!=="active"){
+   const status=app?.status||"not_submitted";
+   box.innerHTML='<div class="listing"><h3>Affiliate application status</h3><p><strong>'+escapeHTML(status.replaceAll("_"," ").toUpperCase())+'</strong></p><p>'+(status==="pending"?"Your application is waiting for RIANDERBLOG review. Your tracking link will be available after approval.":status==="rejected"?"Your application was not approved. Please contact RIANDERBLOG support if you need clarification.":"Select Affiliate during registration to apply for the programme.")+'</p></div>';return;
+  }
+  const {data:rows,error}=await db.from("affiliate_commissions").select("id,order_id,amount,currency,status,created_at,payout_reference").eq("affiliate_user_id",user.id).order("created_at",{ascending:false}).limit(500);
+  if(error)throw error;
+  window.marketplaceAffiliateCommissionRows=rows||[];
+  window.marketplaceAffiliateCode=affiliate.affiliate_code;
+  renderMarketplaceAffiliateDashboard();
+ }catch(e){console.error("Affiliate dashboard error:",e);box.innerHTML='<div class="listing"><strong>Could not load your affiliate dashboard.</strong><p>'+escapeHTML(e.message||String(e))+'</p><button type="button" class="secondary" onclick="loadMarketplaceAffiliateDashboard()">Try again</button></div>';}
 }
-async function copyMarketplaceAffiliateLink(){try{const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Please sign in.");const {data,error}=await db.from("affiliates").select("affiliate_code").eq("user_id",user.id).eq("status","active").single();if(error)throw error;const link=location.origin+location.pathname+"?aff="+encodeURIComponent(data.affiliate_code);await navigator.clipboard.writeText(link);alert("Your RIANDERBLOG affiliate link has been copied.");}catch(e){alert(e.message||"Could not copy your affiliate link.");}}
+function renderMarketplaceAffiliateDashboard(){
+ const box=document.getElementById("marketplaceAffiliateDashboardContent");if(!box)return;
+ const commissions=window.marketplaceAffiliateCommissionRows||[];
+ const active=commissions.filter(x=>!["reversed","cancelled","void"].includes(String(x.status||"").toLowerCase()));
+ const sum=states=>active.filter(x=>states.includes(String(x.status||"").toLowerCase())).reduce((n,x)=>n+Number(x.amount||0),0);
+ const money=states=>{const groups={};active.filter(x=>states.includes(String(x.status||"").toLowerCase())).forEach(x=>{const c=x.currency||"MWK";groups[c]=(groups[c]||0)+Number(x.amount||0);});return Object.entries(groups).map(([c,v])=>c+" "+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})).join(" · ")||"0.00";};
+ const link=location.origin+location.pathname+"?aff="+encodeURIComponent(window.marketplaceAffiliateCode||"");
+ const orders=new Set(active.map(x=>x.order_id).filter(Boolean));
+ const monthKeys=[];const monthTotals={};
+ for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");monthKeys.push(key);monthTotals[key]=0;}
+ active.forEach(x=>{const d=new Date(x.created_at);if(!Number.isNaN(d.getTime())){const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(key in monthTotals)monthTotals[key]+=Number(x.amount||0);}});
+ const maxMonth=Math.max(1,...Object.values(monthTotals));
+ const monthChart=monthKeys.map(key=>{const [y,m]=key.split("-");const label=new Date(Number(y),Number(m)-1,1).toLocaleDateString(undefined,{month:"short"});const height=Math.max(4,Math.round(monthTotals[key]/maxMonth*100));return '<div class="rb-aff-month"><div class="rb-aff-bar-track"><div class="rb-aff-bar" style="height:'+height+'%" title="'+escapeHTML((monthTotals[key]||0).toFixed(2))+'"></div></div><strong>'+height+'%</strong><small>'+label+'</small></div>';}).join("");
+ box.innerHTML=
+ '<div class="rb-aff-topline"><div><span class="rb-aff-kicker">YOUR PERFORMANCE CENTRE</span><h3>Affiliate overview</h3><p>Track your sales, commissions and payouts in one place.</p></div><button type="button" class="secondary" onclick="loadMarketplaceAffiliateDashboard()">↻ Refresh</button></div>'+
+ '<div class="rb-aff-kpis">'+
+ '<article class="rb-aff-kpi rb-aff-kpi-main"><small>TOTAL COMMISSIONS</small><strong>'+money(["pending","approved","paid"])+'</strong><span>All qualifying commission records</span></article>'+
+ '<article class="rb-aff-kpi"><small>PENDING</small><strong>'+money(["pending"])+'</strong><span>Waiting for review</span></article>'+
+ '<article class="rb-aff-kpi"><small>APPROVED</small><strong>'+money(["approved"])+'</strong><span>Ready for payout</span></article>'+
+ '<article class="rb-aff-kpi"><small>PAID OUT</small><strong>'+money(["paid"])+'</strong><span>Recorded payouts</span></article>'+
+ '<article class="rb-aff-kpi"><small>QUALIFYING ORDERS</small><strong>'+orders.size.toLocaleString()+'</strong><span>Unique orders with commissions</span></article>'+
+ '<article class="rb-aff-kpi"><small>COMMISSION RECORDS</small><strong>'+active.length.toLocaleString()+'</strong><span>Including repeat purchases</span></article></div>'+
+ '<div class="rb-aff-grid">'+
+ '<section class="rb-aff-panel"><div class="rb-aff-panel-heading"><div><h3>Commission activity</h3><p>Monthly commission trend · last 6 months</p></div></div><div class="rb-aff-chart">'+monthChart+'</div><p class="rb-aff-footnote">Chart uses commission records created in each month. It is not a click or visitor counter.</p></section>'+
+ '<section class="rb-aff-panel"><div class="rb-aff-panel-heading"><div><h3>Your referral link</h3><p>Share it with customers and earn on qualifying purchases.</p></div></div><div class="rb-aff-linkbox"><code id="marketplaceAffiliateReferralLink">'+escapeHTML(link)+'</code></div><div class="rb-aff-actions"><button type="button" class="primary" onclick="copyMarketplaceAffiliateLink()">Copy link</button><button type="button" class="secondary" onclick="shareMarketplaceAffiliateLink()">Share link</button></div><p class="rb-aff-footnote">Your current programme commission is 5% of qualifying supplier product value. A commission is recorded after payment and order approval.</p></section></div>'+
+ '<section class="rb-aff-panel rb-aff-history"><div class="rb-aff-panel-heading"><div><h3>Commission history</h3><p>Review every qualifying order and its payout status.</p></div><button type="button" class="secondary" onclick="exportMarketplaceAffiliateCommissions()">Export CSV</button></div>'+
+ '<div class="rb-aff-filters"><input id="rbAffiliateSearch" type="search" placeholder="Search order ID or payout reference…" oninput="filterMarketplaceAffiliateRows()"><select id="rbAffiliateStatusFilter" onchange="filterMarketplaceAffiliateRows()"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></div>'+
+ '<div id="rbAffiliateHistoryTable"></div></section>'+
+ '<p class="rb-aff-disclaimer">Payouts are processed manually by RIANDERBLOG. A commission marked “Paid” should include the payout reference when one has been recorded.</p>';
+ filterMarketplaceAffiliateRows();
+}
+function filterMarketplaceAffiliateRows(){
+ const target=document.getElementById("rbAffiliateHistoryTable");if(!target)return;
+ const q=(document.getElementById("rbAffiliateSearch")?.value||"").trim().toLowerCase();
+ const status=document.getElementById("rbAffiliateStatusFilter")?.value||"all";
+ const rows=(window.marketplaceAffiliateCommissionRows||[]).filter(x=>{
+  const s=String(x.status||"").toLowerCase();
+  return (status==="all"||s===status)&&(!q||String(x.order_id||"").toLowerCase().includes(q)||String(x.payout_reference||"").toLowerCase().includes(q));
+ });
+ if(!rows.length){target.innerHTML='<div class="rb-aff-empty">No commission records match this filter yet.</div>';return;}
+ target.innerHTML='<div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Order reference</th><th>Commission earned</th><th>Status</th><th>Recorded</th><th>Payout reference</th></tr></thead><tbody>'+rows.map(x=>{
+  const status=String(x.status||"unknown").toLowerCase();
+  const cls=["pending","approved","paid","reversed"].includes(status)?status:"other";
+  return '<tr><td><strong>'+escapeHTML(String(x.order_id||"—").slice(0,12))+'</strong></td><td><strong>'+escapeHTML(x.currency||"MWK")+' '+Number(x.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td><span class="rb-aff-status '+cls+'">'+escapeHTML(status.replaceAll("_"," "))+'</span></td><td>'+escapeHTML(x.created_at?new Date(x.created_at).toLocaleString():"—")+'</td><td>'+escapeHTML(x.payout_reference||"—")+'</td></tr>';
+ }).join("")+'</tbody></table></div><p class="rb-aff-footnote">Showing '+rows.length+' record(s) from your latest 500 commission entries.</p>';
+}
+async function copyMarketplaceAffiliateLink(){
+ try{const code=window.marketplaceAffiliateCode;if(!code)throw new Error("Refresh your affiliate dashboard first.");const link=location.origin+location.pathname+"?aff="+encodeURIComponent(code);await navigator.clipboard.writeText(link);alert("Your RIANDERBLOG affiliate link has been copied.");}
+ catch(e){alert(e.message||"Could not copy your affiliate link.");}
+}
+async function shareMarketplaceAffiliateLink(){
+ const code=window.marketplaceAffiliateCode;if(!code){alert("Refresh your affiliate dashboard first.");return;}
+ const link=location.origin+location.pathname+"?aff="+encodeURIComponent(code);
+ try{if(navigator.share)await navigator.share({title:"Shop with RIANDERBLOG",text:"Discover products on RIANDERBLOG using my affiliate link:",url:link});else{await navigator.clipboard.writeText(link);alert("Sharing is not available here. Your link has been copied.");}}
+ catch(e){if(e.name!=="AbortError")alert("Could not share your link: "+(e.message||e));}
+}
+function exportMarketplaceAffiliateCommissions(){
+ const rows=window.marketplaceAffiliateCommissionRows||[];if(!rows.length){alert("There are no commission records to export.");return;}
+ const quote=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const csv=[["Order ID","Commission","Currency","Status","Recorded At","Payout Reference"],...rows.map(x=>[x.order_id,x.amount,x.currency,x.status,x.created_at,x.payout_reference])].map(r=>r.map(quote).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="rianderblog-affiliate-commissions.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
 async function loadMarketplaceAffiliateCommissionsAdmin(){const box=document.getElementById("marketplaceAffiliateAdminCommissions");if(!box)return;try{await adminGuard();box.textContent="Loading commissions…";const {data,error}=await db.from("affiliate_commissions").select("id,affiliate_user_id,order_id,amount,currency,status,payout_reference").order("created_at",{ascending:false}).limit(200);if(error)throw error;if(!data?.length){box.textContent="No affiliate commissions have been generated yet.";return;}box.innerHTML='<table><thead><tr><th>Affiliate</th><th>Order</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+escapeHTML(x.affiliate_user_id.slice(0,8))+'</td><td>'+escapeHTML(x.order_id.slice(0,8))+'</td><td>'+escapeHTML(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+(x.status==="pending"?'<button type="button" onclick="reviewMarketplaceAffiliateCommission(\''+x.id+'\',\'approved\')">Approve</button>':x.status==="approved"?'<button type="button" onclick="markMarketplaceAffiliateCommissionPaid(\''+x.id+'\')">Mark paid</button>':x.status==="paid"?escapeHTML(x.payout_reference||"Paid"):"—")+'</td></tr>').join("")+'</tbody></table>';}catch(e){box.textContent="Could not load affiliate commissions: "+(e.message||e);}}
 async function reviewMarketplaceAffiliateCommission(id,status){try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:status,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not approve commission.");}}
 async function markMarketplaceAffiliateCommissionPaid(id){const reference=prompt("Enter the Airtel Money, TNM Mpamba or bank payout reference:");if(!reference||!reference.trim())return;try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:"paid",payout_reference:reference.trim(),reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","approved");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not record affiliate payout.");}}
 if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");loadMarketplaceAffiliateDashboard();}
 </script>
+
+<style id="rianderblog-advanced-affiliate-dashboard">
+#myAffiliateDashboard{max-width:1180px;margin-left:auto;margin-right:auto}
+#marketplaceAffiliateDashboardContent{display:grid;gap:16px}
+.rb-aff-topline,.rb-aff-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rb-aff-kicker{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#a77c2c}
+.rb-aff-topline h3,.rb-aff-panel h3{margin:5px 0;color:#173452}
+.rb-aff-topline p,.rb-aff-panel-heading p{margin:3px 0;color:#718096;font-size:12px}
+.rb-aff-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.rb-aff-kpi{padding:16px;border:1px solid #e2e8f0;border-radius:13px;background:#fff;min-width:0;box-shadow:0 4px 15px rgba(16,33,62,.035)}
+.rb-aff-kpi-main{background:linear-gradient(135deg,#173452,#245477);color:#fff;border-color:#173452}
+.rb-aff-kpi small,.rb-aff-kpi span{display:block;font-size:10px;letter-spacing:.6px;color:#78879a}
+.rb-aff-kpi-main small,.rb-aff-kpi-main span{color:#d9e6f0}
+.rb-aff-kpi strong{display:block;font-size:clamp(18px,3vw,25px);margin:8px 0;overflow-wrap:anywhere;color:#173452}
+.rb-aff-kpi-main strong{color:#fff}
+.rb-aff-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.rb-aff-panel{padding:18px;border:1px solid #e2e8f0;border-radius:13px;background:#fff;box-shadow:0 4px 15px rgba(16,33,62,.035);min-width:0}
+.rb-aff-chart{height:155px;display:flex;align-items:stretch;gap:12px;padding:15px 4px 0}
+.rb-aff-month{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.rb-aff-bar-track{height:105px;width:100%;display:flex;align-items:flex-end;background:#f0f3f7;border-radius:7px 7px 3px 3px;overflow:hidden}
+.rb-aff-bar{width:100%;min-height:4px;background:linear-gradient(180deg,#d6b45f,#9a742b);border-radius:6px 6px 0 0}
+.rb-aff-month strong{font-size:9px;color:#718096}
+.rb-aff-month small{font-size:10px;color:#526176}
+.rb-aff-linkbox{padding:12px;background:#f5f7fa;border:1px dashed #cbd5e1;border-radius:9px;overflow-wrap:anywhere;margin:12px 0}
+.rb-aff-linkbox code{font-size:12px;color:#173452;white-space:normal}
+.rb-aff-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rb-aff-footnote,.rb-aff-disclaimer{font-size:11px;line-height:1.5;color:#718096;margin:12px 0 0}
+.rb-aff-filters{display:flex;gap:9px;margin:14px 0;flex-wrap:wrap}
+.rb-aff-filters input{flex:1;min-width:190px}
+.rb-aff-filters input,.rb-aff-filters select{padding:10px 12px;border:1px solid #dbe2ea;border-radius:8px;background:#fff;font:inherit;font-size:13px}
+.rb-aff-table{width:100%;min-width:680px;border-collapse:collapse}
+.rb-aff-table th{background:#f4f6f9;color:#526176;text-align:left;font-size:10px;padding:11px;white-space:nowrap}
+.rb-aff-table td{padding:12px 11px;border-bottom:1px solid #edf0f4;font-size:12px;vertical-align:middle}
+.rb-aff-table td strong{color:#173452}
+.rb-aff-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf1f5;color:#526176;font-size:10px;font-weight:800;text-transform:capitalize}
+.rb-aff-status.pending{background:#fff4d8;color:#8a6415}.rb-aff-status.approved{background:#e7f1ff;color:#245b98}.rb-aff-status.paid{background:#e5f6ed;color:#167347}.rb-aff-status.reversed{background:#fdeaea;color:#a23d3d}
+.rb-aff-empty{padding:18px;border:1px dashed #dbe2ea;border-radius:9px;color:#718096;text-align:center;font-size:13px}
+@media(max-width:700px){.rb-aff-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rb-aff-grid{grid-template-columns:1fr}.rb-aff-panel{padding:14px}.rb-aff-topline{align-items:flex-start}.rb-aff-topline>.secondary{flex:none}}
+@media(max-width:380px){.rb-aff-kpis{grid-template-columns:1fr}.rb-aff-chart{gap:7px}}
+</style>
+
 </body>
 </html>
 
