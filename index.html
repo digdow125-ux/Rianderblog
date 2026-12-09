@@ -4579,10 +4579,10 @@ function updateCart() {
         ${item.selected_colour?'<p>Colour: '+escapeHTML(item.selected_colour)+'</p>':''}
         <p>Subtotal: ${escapeHTML(formatPrice(item.price * item.quantity,item.currency||'USD'))}</p>
       </div>
-      <button onclick="changeQuantity('${escapeHTML(item.id)}',-1)">−</button>
+      <button onclick="changeQuantity('${escapeHTML(item.id)}',-1,'${escapeHTML(item.selected_colour||'')}')">−</button>
       <strong>${item.quantity}</strong>
-      <button onclick="changeQuantity('${escapeHTML(item.id)}',1)">+</button>
-      <button class="remove" onclick="removeFromCart('${escapeHTML(item.id)}')">Remove</button>
+      <button onclick="changeQuantity('${escapeHTML(item.id)}',1,'${escapeHTML(item.selected_colour||'')}')">+</button>
+      <button class="remove" onclick="removeFromCart('${escapeHTML(item.id)}','${escapeHTML(item.selected_colour||'')}')">Remove</button>
     </div>
   `).join("");
 
