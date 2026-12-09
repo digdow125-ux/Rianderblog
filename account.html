@@ -131,6 +131,9 @@ function setMode(value){
  document.getElementById("passwordHelp").style.display=signup||recovery?"block":"none";
  document.getElementById("email").style.display=recovery?"none":"block";
  document.querySelector('label[for="email"]').style.display=recovery?"none":"block";
+ // A hidden required email field prevents the browser from submitting the recovery form.
+ document.getElementById("email").required=!recovery;
+ document.getElementById("password").required=true;
  document.getElementById("confirmPassword").required=signup||recovery;
  document.getElementById("username").required=signup;
  document.getElementById("signinTab").classList.toggle("active",signin);
@@ -236,7 +239,7 @@ async function submitAuth(){
   else if(/rate limit|over_email_send_rate_limit/i.test(msg))say("Confirmation emails are temporarily rate-limited. Wait a little, then request another email.");
   else say(msg);
   if(mode==="signup")document.getElementById("resendButton").style.display="block";
- }finally{busy=false;button.disabled=false;button.textContent=mode==="signup"?"Create my free account":"Sign in securely";}
+ }finally{busy=false;button.disabled=false;button.textContent=mode==="recovery"?"Save new password":mode==="signup"?"Create my free account":"Sign in securely";}
 }
 async function signInWithGoogle(){
  if(busy)return;
