@@ -4515,15 +4515,18 @@ document.addEventListener("keydown",event => {
 function addToCart(id) {
   const p=allProducts.find(x=>String(x.id)===String(id));
   if(!p)return;
-  const colour=document.getElementById('chooseColour')?.value||'';
-  if((p.available_colours||[]).length&&!colour){alert('Please open View Details and choose an available colour before adding this product.');return;}
+  const variantIndex=document.getElementById('chooseVariant')?.value;
+  const variant=Array.isArray(p.variants)&&p.variants.length?p.variants[Number(variantIndex||0)]:null;
+  const colour=variant?.name||document.getElementById('chooseColour')?.value||'';
+  if((p.available_colours||[]).length&&!colour){alert('Please choose an available colour / version.');return;}
+  const selectedPrice=Number(variant?.price??p.price??0),selectedStock=Number(variant?.stock??p.stock_quantity??0),selectedImage=variant?.image_url||p.image_url||'';
   const existing=cart.find(x=>String(x.id)===String(id)&&(x.selected_colour||'')===colour);
-  const totalAlready=cart.filter(x=>String(x.id)===String(id)).reduce((sum,x)=>sum+Number(x.quantity||0),0);
+  const totalAlready=cart.filter(x=>String(x.id)===String(id)&&(x.selected_colour||'')===colour).reduce((sum,x)=>sum+Number(x.quantity||0),0);
   const minimumOrder=Math.max(1,Number(p.minimum_order_quantity||1));
-  if(Number(p.stock_quantity||0)<minimumOrder){alert('This product is not available to order yet. Please contact the supplier.');return;}
-  if(totalAlready+minimumOrder>Number(p.stock_quantity||0)){alert('Only '+Number(p.stock_quantity||0)+' unit(s) are available across all colours.');return;}
+  if(selectedStock<minimumOrder){alert('This version is out of stock.');return;}
+  if(totalAlready+minimumOrder>selectedStock){alert('Only '+selectedStock+' unit(s) of '+(colour||'this product')+' are available.');return;}
   if(existing)existing.quantity+=minimumOrder;
-  else cart.push({id:p.id,name:p.name,price:Number(p.price||0),currency:p.currency||'USD',image_url:p.image_url||'',quantity:minimumOrder,minimum_order_quantity:minimumOrder,selected_colour:colour,delivery_days:Number(p.delivery_days||7),stock_quantity:Number(p.stock_quantity||0)});
+  else cart.push({id:p.id,name:p.name,price:selectedPrice,currency:p.currency||'USD',image_url:selectedImage,quantity:minimumOrder,minimum_order_quantity:minimumOrder,selected_colour:colour,selected_variant_id:variant?.id||null,delivery_days:Number(p.delivery_days||7),stock_quantity:selectedStock});
   saveCart();alert('Product added to your cart!');
 }
 
