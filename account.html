@@ -253,7 +253,12 @@ async function submitAuth(){
    const chosenType=document.querySelector('input[name="accountType"]:checked')?.value;
    const actualType=data.user?.user_metadata?.account_type;
    if(actualType&&chosenType!==actualType){await db.auth.signOut();const label={supplier:"Supplier",affiliate:"Affiliate",customer:"Customer"}[actualType]||"correct";throw new Error("The selected account type does not match this account. Please choose "+label+".");}
-   if(chosenType==="supplier"){
+   if(chosenType==="affiliate"){
+     localStorage.setItem("rianderblog_auth_next","affiliate");
+     location.replace("./welcome.html");
+     return;
+    }
+    if(chosenType==="supplier"){
     const acceptedAt=new Date().toISOString();
     const {error:consentError}=await db.auth.updateUser({data:{account_type:"supplier",supplier_transaction_agreement_accepted:true,supplier_transaction_agreement_version:"2026-11-28",supplier_transaction_agreement_accepted_at:acceptedAt}});
     if(consentError)throw new Error("Your sign-in succeeded, but we could not save your supplier agreement. Please try again: "+consentError.message);
