@@ -74,6 +74,8 @@ var STAFF_LABELS = window.STAFF_LABELS;
 /* Entry routing: direct visits start at account creation; shared product links stay directly accessible. */
 (function(){
  const params=new URLSearchParams(window.location.search);
+ const entryAffiliateCode=params.get("aff");
+ if(entryAffiliateCode)localStorage.setItem("riander_marketplace_affiliate_code",entryAffiliateCode.toUpperCase().trim());
  const client=window.__rianderEntryClient=window.supabase.createClient("https://yymdyxlbdgbrgrykdspx.supabase.co","sb_publishable_S13gp2eIUUUiT3AP21YQKw_jt4U_wUn",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-yymdyxlbdgbrgrykdspx-auth-token"}});
  if(params.has("auth_callback")){
   client.auth.getSession().then(async ({data,error})=>{
