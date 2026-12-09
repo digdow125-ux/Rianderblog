@@ -3471,20 +3471,47 @@ async function loadVisitorAnalytics(){
   set('visitorTodayVisits',Number(stats.today_visits||0).toLocaleString());
   set('visitorTodayUnique',Number(stats.week_visitors||0).toLocaleString());
   const dailyData=stats.last_7_days||[];
-  const dailyChart=document.getElementById('visitorDailyChart');
-  if(dailyChart){
-   dailyChart.replaceChildren();
-   const max=Math.max(1,...dailyData.map(x=>Number(x.visitors||0)));
-   dailyData.forEach(day=>{
-    const value=Number(day.visitors||0),col=document.createElement('div');
-    col.style.cssText='flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:175px';
-    const number=document.createElement('strong');number.textContent=value.toLocaleString();number.style.cssText='font-size:12px;color:#173b63';
-    const bar=document.createElement('div');bar.style.cssText='width:min(100%,42px);height:'+Math.max(5,Math.round(value/max*125))+'px;background:linear-gradient(180deg,#f47b20,#173b63);border-radius:7px 7px 2px 2px';
-    const label=document.createElement('span');label.textContent=new Date(day.day+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'});label.style.cssText='font-size:11px;color:#526174';
-    col.append(number,bar,label);dailyChart.appendChild(col);
+  const renderLineChart=(container,rows,labelFor,valueFor,description)=>{
+   if(!container)return;
+   container.replaceChildren();
+   if(!rows.length){container.textContent='No activity recorded yet.';return;}
+   const ns='http://www.w3.org/2000/svg',width=720,height=250,left=48,right=18,top=18,bottom=48;
+   const plotW=width-left-right,plotH=height-top-bottom;
+   const values=rows.map(row=>Math.max(0,Number(valueFor(row)||0)));
+   const maxValue=Math.max(1,...values),axisMax=maxValue===1?1:Math.ceil(maxValue/4)*4;
+   const xAt=i=>left+(rows.length===1?plotW/2:i*plotW/(rows.length-1));
+   const yAt=value=>top+plotH-(value/axisMax)*plotH;
+   const svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('viewBox','0 0 '+width+' '+height);
+   svg.setAttribute('role','img');svg.setAttribute('aria-label',description);
+   svg.style.cssText='display:block;width:100%;height:auto;min-height:190px;overflow:visible';
+   const add=(tag,attrs,parent,textValue)=>{
+    const el=document.createElementNS(ns,tag);
+    Object.entries(attrs||{}).forEach(([key,value])=>el.setAttribute(key,String(value)));
+    if(textValue!==undefined)el.textContent=textValue;
+    (parent||svg).appendChild(el);return el;
+   };
+   for(let i=0;i<=4;i++){
+    const value=axisMax-(axisMax/4)*i,y=top+(plotH/4)*i;
+    add('line',{x1:left,y1:y,x2:width-right,y2:y,stroke:'#e8edf3','stroke-width':1});
+    add('text',{x:left-10,y:y+4,'text-anchor':'end','font-size':11,fill:'#8492a4'},svg,Math.round(value).toLocaleString());
+   }
+   const points=rows.map((row,i)=>({x:xAt(i),y:yAt(values[i]),value:values[i],label:labelFor(row)}));
+   const linePath=points.map((point,i)=>(i?'L':'M')+' '+point.x+' '+point.y).join(' ');
+   const areaPath=linePath+' L '+points[points.length-1].x+' '+(top+plotH)+' L '+points[0].x+' '+(top+plotH)+' Z';
+   add('path',{d:areaPath,fill:'#f28b36',opacity:'.10'});
+   add('path',{d:linePath,fill:'none',stroke:'#e77d25','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'});
+   points.forEach(point=>{
+    add('line',{x1:point.x,y1:top+plotH,x2:point.x,y2:top+plotH+5,stroke:'#aab6c4'});
+    const circle=add('circle',{cx:point.x,cy:point.y,r:5,fill:'#fff',stroke:'#e77d25','stroke-width':3});
+    add('title',{},circle,point.label+': '+point.value.toLocaleString());
+    const label=point.label.length>13?point.label.slice(0,12)+'…':point.label;
+    add('text',{x:point.x,y:height-18,'text-anchor':'middle','font-size':rows.length>7?10:11,fill:'#65758a'},svg,label);
    });
-   if(!dailyData.length)dailyChart.textContent='No visitor activity recorded yet.';
-  }
+   container.appendChild(svg);
+  };
+  const dailyChart=document.getElementById('visitorDailyChart');
+  renderLineChart(dailyChart,dailyData,day=>new Date(day.day+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'}),day=>day.visitors,'Line graph showing daily unique visitors over the last seven days');
   const daily=document.getElementById('visitorDailyRows');
   if(daily){
    daily.replaceChildren();
@@ -3495,21 +3522,9 @@ async function loadVisitorAnalytics(){
    });
    if(!daily.children.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=2;td.textContent='No IP-based visitors recorded yet.';tr.appendChild(td);daily.appendChild(tr);}
   }
-  const pageData=stats.top_pages||[];
+  const pageData=(stats.top_pages||[]).slice(0,8);
   const pagesChart=document.getElementById('visitorPagesChart');
-  if(pagesChart){
-   pagesChart.replaceChildren();
-   const maxPage=Math.max(1,...pageData.map(x=>Number(x.visits||0)));
-   pageData.slice(0,8).forEach(page=>{
-    const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(90px,1fr) 3fr auto;gap:10px;align-items:center';
-    const name=document.createElement('span');name.textContent=String(page.page||'/');name.style.cssText='font-size:12px;overflow-wrap:anywhere;color:#24364d';
-    const track=document.createElement('div');track.style.cssText='height:13px;background:#e2eaf3;border-radius:20px;overflow:hidden';
-    const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+Math.max(2,Number(page.visits||0)/maxPage*100)+'%;background:#f47b20;border-radius:20px';track.appendChild(fill);
-    const count=document.createElement('strong');count.textContent=Number(page.visits||0).toLocaleString();count.style.cssText='font-size:12px;color:#173b63';
-    row.append(name,track,count);pagesChart.appendChild(row);
-   });
-   if(!pageData.length)pagesChart.textContent='No page activity recorded yet.';
-  }
+  renderLineChart(pagesChart,pageData,page=>String(page.page||'/'),page=>page.visits,'Line graph comparing recorded visits across the most visited pages');
   const pages=document.getElementById('visitorTopPages');
   if(pages){
    pages.replaceChildren();
