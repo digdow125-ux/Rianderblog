@@ -287,6 +287,7 @@ async function signInWithGoogle(){
   localStorage.setItem("rianderblog_onboarding_pending","1");
  }
  if(googleType==="supplier")localStorage.setItem("rianderblog_supplier_consent_pending",new Date().toISOString());
+ if(googleType==="affiliate"){localStorage.setItem("rianderblog_auth_next","affiliate");localStorage.setItem("rianderblog_onboarding_pending","1");}
  else localStorage.removeItem("rianderblog_supplier_consent_pending");
  const next=params.get("next");if(next)localStorage.setItem("rianderblog_auth_next",next);
  const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:callbackUrl}});
