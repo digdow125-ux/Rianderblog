@@ -978,6 +978,24 @@ main{max-width:1220px}
 .supplier-empty p{font-size:13px;color:#718096}
 @media(max-width:560px){.supplier-directory-heading{padding:17px}.supplier-directory-heading h2{font-size:23px}.supplier-directory-mark{width:48px;height:48px}.supplier-product-grid{grid-template-columns:1fr 1fr}.supplier-product-card>img,.supplier-product-placeholder{height:105px}}
 
+
+/* Supplier store product catalogue — aligned with admin catalogue tables */
+.supplier-products-table-wrap{margin:10px 0 16px;border:1px solid #e1e8f0;border-radius:11px;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.supplier-products-table{width:100%;border-collapse:separate;border-spacing:0;background:#fff}
+.supplier-products-table thead th{background:#173b63;color:#fff;font-size:11px;font-weight:800;letter-spacing:.35px;padding:13px 12px;white-space:nowrap;text-align:left}
+.supplier-products-table tbody td{padding:12px;border-bottom:1px solid #edf1f5;color:#34465c;font-size:12px;vertical-align:middle}
+.supplier-products-table tbody tr:last-child td{border-bottom:0}
+.supplier-products-table tbody tr:hover{background:#f8fafc}
+.supplier-table-product{display:flex;align-items:center;gap:10px;min-width:190px}
+.supplier-table-product img,.supplier-table-product-placeholder{width:46px;height:46px;flex:0 0 46px;object-fit:contain;border:1px solid #e8edf3;border-radius:8px;background:#f7f9fb}
+.supplier-table-product-placeholder{display:grid;place-items:center;color:#91a0b2;font-weight:900}
+.supplier-table-product strong,.supplier-table-product small{display:block}
+.supplier-table-product strong{color:#203a56;font-size:12px;line-height:1.35}
+.supplier-table-product small{margin-top:4px;color:#8995a5;font-size:10px}
+.supplier-table-actions{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.supplier-table-actions button{padding:8px 10px;border-radius:6px;font-size:11px}
+@media(max-width:600px){.supplier-products-table-wrap{margin-left:-2px;margin-right:-2px}.supplier-products-table thead th,.supplier-products-table tbody td{padding:10px 9px}}
+
 /* Verified supplier reviews */
 .supplier-review-summary{font-size:12px;font-weight:700;color:#a45b18;margin-top:11px}
 .supplier-reviews-panel{border-top:1px solid #e8edf3;margin-top:18px;padding-top:15px}
@@ -5861,10 +5879,10 @@ async function renderSuppliers(){
    const name=s.business_name||s.company_name||'Supplier';
    const products=s._products||[];
    const initials=name.split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-   const productMarkup=products.length?products.map(p=>{
+   const productMarkup=products.length?'<div class="admin-table-wrap supplier-products-table-wrap"><table class="admin-orders-table supplier-products-table" style="min-width:680px"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>'+products.map(p=>{
     const img=safeUrl(p.image_url);
-    return '<article class="supplier-product-card"><button type="button" class="supplier-product-open" style="display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer" data-product-id="'+escapeHTML(String(p.id))+'" onclick="openSupplierDirectoryProductDetails(this.dataset.productId)">'+(img?'<img src="'+escapeHTML(img)+'" alt="'+escapeHTML(p.name)+'" loading="lazy">':'<div class="supplier-product-placeholder">RB</div>')+'<div class="supplier-product-info"><strong>'+escapeHTML(p.name)+'</strong><span class="supplier-product-category">'+escapeHTML(p.category||'General')+'</span><b>'+escapeHTML(p.currency||'')+' '+Number(p.price||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span class="small-note">Tap to view product details</span></div></button><div style="padding:0 11px 11px"><button type="button" class="supplier-chat-button" onclick="startSupplierDirectoryChat('+Number(p.id)+')">Chat about this product</button></div></article>';
-   }).join(''):'<p class="small-note supplier-no-products">This supplier has no approved products listed yet.</p>';
+    return '<tr><td><div class="supplier-table-product">'+(img?'<img src="'+escapeHTML(img)+'" alt="" loading="lazy">':'<span class="supplier-table-product-placeholder">RB</span>')+'<div><strong>'+escapeHTML(p.name||'Unnamed product')+'</strong><small>Product #'+escapeHTML(String(p.id))+'</small></div></div></td><td>'+escapeHTML(p.category||'General')+'</td><td><strong>'+escapeHTML(p.currency||'MWK')+' '+Number(p.price||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td>'+Number(p.stock_quantity||0)+'</td><td><div class="supplier-table-actions"><button type="button" class="secondary" data-product-id="'+escapeHTML(String(p.id))+'" onclick="openSupplierDirectoryProductDetails(this.dataset.productId)">View</button><button type="button" class="supplier-chat-button" onclick="startSupplierDirectoryChat('+Number(p.id)+')">Chat</button></div></td></tr>';
+   }).join('')+'</tbody></table></div>':'<p class="small-note supplier-no-products">This supplier has no approved products listed yet.</p>';
    const badge=s._kind==='official'?'✓ Official RIANDERBLOG store':s._kind==='staff'?'✓ RIANDERBLOG staff store':'✓ Approved supplier';
    const review=s._kind==='supplier'?'<div class="supplier-review-summary" id="supplierReviewSummary_'+s.id+'">Customer reviews loading…</div>':'<div class="supplier-review-summary">'+(s._kind==='official'?'Products managed by RIANDERBLOG administration.':'Products managed by RIANDERBLOG staff.')+'</div>';
    const reviews=s._kind==='supplier'?'<section class="supplier-reviews-panel"><h4>Customer ratings & reviews</h4><div id="supplierReviews_'+s.id+'">Loading reviews…</div><div id="supplierReviewForm_'+s.id+'"></div></section>':'';
