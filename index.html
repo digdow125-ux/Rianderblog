@@ -4510,7 +4510,7 @@ function rbFeatureProductCard(p) {
     <button type="button" class="rb-feature-product" onclick="openDetails('${escapeHTML(p.id)}')">
       ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(p.name)}" loading="lazy">` : '<span class="rb-feature-placeholder">RIANDERBLOG</span>'}
       <span class="rb-feature-product-name">${escapeHTML(p.name || "Product")}</span>
-      <strong>${formatCustomerPrice(p.price, p.currency || "USD")}</strong>
+      <strong>${formatCustomerPrice(p.price, p.currency || "USD", !!p.supplier_id)}</strong>
     </button>`;
 }
 function rbBuildMovingTrack(products, label) {
@@ -4572,7 +4572,7 @@ function displayProducts() {
         </button>
         <div class="product-card-info">
           <h3><button type="button" class="product-title-link" onclick="openDetails('${escapeHTML(p.id)}')">${escapeHTML(p.name)}</button></h3>
-          <p class="price">${formatCustomerPrice(p.price,p.currency || "USD")}</p>
+          <p class="price">${formatCustomerPrice(p.price,p.currency || "USD", !!p.supplier_id)}</p>
           ${outOfStock ? '<p class="small-note" style="color:#b42318;font-weight:800">OUT OF STOCK</p>' : ''}
           <div class="product-actions">
             <button class="details-btn" onclick="openDetails('${escapeHTML(p.id)}')">View Details</button>
@@ -4600,7 +4600,7 @@ async function shareProduct(productId){
   if(!p)return;
   const url=getShareProductUrl(p.id);
   const description=String(p.description||'').replace(/\s+/g,' ').slice(0,180);
-  const text='Check out '+p.name+' on RIANDERBLOG. '+(description?description+' ':'')+'Price: '+formatCustomerPrice(p.price,p.currency||'MWK')+'. '+url;
+  const text='Check out '+p.name+' on RIANDERBLOG. '+(description?description+' ':'')+'Price: '+formatCustomerPrice(p.price,p.currency||'MWK',!!p.supplier_id)+'. '+url;
   try{
     if(navigator.share){
       await navigator.share({title:p.name,text,url});
@@ -4720,7 +4720,7 @@ function addToCart(id) {
   if(selectedStock<minimumOrder){alert('This version is out of stock.');return;}
   if(totalAlready+minimumOrder>selectedStock){alert('Only '+selectedStock+' unit(s) of '+(colour||'this product')+' are available.');return;}
   if(existing)existing.quantity+=minimumOrder;
-  else cart.push({id:p.id,name:p.name,price:selectedPrice,currency:p.currency||'USD',image_url:selectedImage,quantity:minimumOrder,minimum_order_quantity:minimumOrder,selected_colour:colour,selected_variant_id:variant?.id||null,delivery_days:Number(p.delivery_days||7),stock_quantity:selectedStock});
+  else cart.push({id:p.id,name:p.name,price:selectedPrice,currency:p.currency||'USD',image_url:selectedImage,quantity:minimumOrder,minimum_order_quantity:minimumOrder,selected_colour:colour,selected_variant_id:variant?.id||null,delivery_days:Number(p.delivery_days||7),stock_quantity:selectedStock,service_fee_applies:!!p.supplier_id});
   saveCart();alert('Product added to your cart!');
 }
 
@@ -4763,10 +4763,10 @@ function updateCart() {
       ${safeUrl(item.image_url) ? `<img src="${safeUrl(item.image_url)}" alt="">` : ""}
       <div class="cart-info">
         <strong>${escapeHTML(item.name)}</strong>
-        <p>${escapeHTML(formatCustomerPrice(item.price,item.currency||'USD'))} <span class="small-note">(local display estimate)</span></p>
+        <p>${escapeHTML(formatCustomerPrice(item.price,item.currency||'USD',item.service_fee_applies!==false))} <span class="small-note">(local display estimate)</span></p>
         <p>Minimum order: ${Number(item.minimum_order_quantity||1)} unit(s)</p>
         ${item.selected_colour?'<p>Colour: '+escapeHTML(item.selected_colour)+'</p>':''}
-        <p>Subtotal: ${escapeHTML(formatCustomerPrice(item.price * item.quantity,item.currency||'USD'))}</p>
+        <p>Subtotal: ${escapeHTML(formatCustomerPrice(item.price * item.quantity,item.currency||'USD',item.service_fee_applies!==false))}</p>
       </div>
       <button onclick="changeQuantity('${escapeHTML(item.id)}',-1,'${escapeHTML(item.selected_colour||'')}')">−</button>
       <strong>${item.quantity}</strong>
@@ -4778,7 +4778,7 @@ function updateCart() {
   const totals = {};
   cart.forEach(item => {
     const c = item.currency || "USD";
-    totals[c] = (totals[c] || 0) + (item.price * 1.02 * item.quantity);
+    totals[c] = (totals[c] || 0) + (item.price * (item.service_fee_applies===false?1:1.02) * item.quantity);
   });
 
   totalElement.textContent = "Cart total (display estimate): " +
@@ -4802,7 +4802,7 @@ async function loadCustomerWalletCredit(){
     const {data,error}=await db.rpc('customer_wallet_credit_balance');
     if(error)throw error;
     const balance=Math.max(0,Math.floor(Number(data)||0));
-    const total=(cart||[]).reduce((sum,x)=>sum+Number(x.price||0)*1.02*Number(x.quantity||0),0);
+    const total=(cart||[]).reduce((sum,x)=>sum+Number(x.price||0)*(x.service_fee_applies===false?1:1.02)*Number(x.quantity||0),0);
     const maximumDiscount=Math.max(0,Math.floor(total)-10000);
     customerInviteDiscount=Math.min(balance,maximumDiscount);
     summary.textContent='🎁 Invite reward discount: −MK '+customerInviteDiscount.toLocaleString()+' · PayChangu payment: MK '+Math.max(0,Math.round(total)-customerInviteDiscount).toLocaleString()+' (minimum MK 10,000)';
@@ -5561,10 +5561,10 @@ function formatPrice(amount,from){
   try{return new Intl.NumberFormat(undefined,{style:'currency',currency:displayCurrency,maximumFractionDigits:2}).format(converted)+(source!==displayCurrency?' (approx.)':'');}
   catch(e){return displayCurrency+' '+converted.toFixed(2)+(source!==displayCurrency?' (approx.)':'');}
 }
-function formatCustomerPrice(baseAmount,from){
+function formatCustomerPrice(baseAmount,from,feeApplies=true){
   const source=String(from||'USD').toUpperCase();
   const base=Number(baseAmount||0);
-  const customerPrice=source==='MWK'?Math.round(base*1.02):Number((base*1.02).toFixed(2));
+  const customerPrice=feeApplies?(source==='MWK'?Math.round(base*1.02):Number((base*1.02).toFixed(2))):base;
   return formatPrice(customerPrice,source);
 }
 const paymentDescriptions={
