@@ -2135,7 +2135,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     </div>
     <div id="productList" class="products">Loading products...</div>
   </section>
-  <section id="recommendedDeals" class="panel secondary-page"><h2>Recommended Deals</h2><p>Selected products from external partner websites. Purchases are completed on the partner's website.</p><div id="externalAffiliateDeals" class="products">Loading partner offers...</div><p class="small-note">Some links are affiliate links. RIANDERBLOG may earn a commission at no extra cost to you.</p></section>
+  <section id="recommendedDeals" class="panel secondary-page"><h2>Recommended Deals</h2><p>Selected products from external partner websites. Purchases are completed on the partner's website.</p><div id="externalAffiliateDeals" class="products">Loading partner offers...</div><p id="externalAffiliateDisclosure" class="small-note" style="display:none">Some links are affiliate links. RIANDERBLOG may earn a commission at no extra cost to you.</p></section>
   <section id="cart" class="panel secondary-page">
     <h2>🛒 My Shopping Cart</h2>
     <div id="cartGuestAuthPrompt" class="cart-guest-auth" style="display:none" role="region" aria-live="polite">
@@ -3620,7 +3620,7 @@ function adminShowTab(tab) {
 }
 
 
-async function loadExternalAffiliateDeals(){const box=document.getElementById('externalAffiliateDeals');if(!box)return;const {data,error}=await db.from('external_affiliate_products').select('title,description,image_url,affiliate_url,price,currency,is_featured').eq('is_active',true).order('is_featured',{ascending:false}).order('created_at',{ascending:false}).limit(60);if(error){box.textContent='Partner offers temporarily unavailable.';return;}if(!data?.length){box.textContent='New partner offers coming soon.';return;}box.innerHTML=data.map(p=>{const im=safeURL(p.image_url||''),url=safeURL(p.affiliate_url||'');return '<article class="product-card">'+(im?'<img loading="lazy" src="'+escapeHTML(im)+'" alt="'+escapeHTML(p.title)+'">':'')+'<div class="product-card-body"><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.description||'Partner offer')+'</p><strong>'+(p.price!==null?escapeHTML(p.currency||'USD')+' '+Number(p.price).toFixed(2):'View offer')+'</strong><a class="primary" href="'+escapeHTML(url)+'" target="_blank" rel="sponsored nofollow noopener">Visit partner website ↗</a></div></article>';}).join('');}
+async function loadExternalAffiliateDeals(){const box=document.getElementById('externalAffiliateDeals'),disclosure=document.getElementById('externalAffiliateDisclosure');if(!box)return;if(disclosure)disclosure.style.display='none';box.textContent='Loading partner offers…';try{const {data,error}=await db.from('external_affiliate_products').select('title,description,image_url,affiliate_url,price,currency,is_featured').eq('is_active',true).order('is_featured',{ascending:false}).order('created_at',{ascending:false}).limit(60);if(error)throw error;if(!data?.length){box.textContent='New partner offers coming soon.';return;}box.innerHTML=data.map(p=>{const im=safeURL(p.image_url||''),url=safeURL(p.affiliate_url||'');return '<article class="product-card">'+(im?'<img loading="lazy" src="'+escapeHTML(im)+'" alt="'+escapeHTML(p.title)+'">':'')+'<div class="product-card-body"><h3>'+escapeHTML(p.title)+'</h3><p>'+escapeHTML(p.description||'Partner offer')+'</p><strong>'+(p.price!==null?escapeHTML(p.currency||'USD')+' '+Number(p.price).toFixed(2):'View offer')+'</strong><a class="primary" href="'+escapeHTML(url)+'" target="_blank" rel="sponsored nofollow noopener">Visit partner website ↗</a></div></article>';}).join('');if(disclosure)disclosure.style.display='block';}catch(error){console.error('Partner offer loading:',error);box.textContent='Partner offers temporarily unavailable.';if(disclosure)disclosure.style.display='none';}}
 async function openExternalAffiliateManagement(){
   try{
     const {data:{user},error}=await db.auth.getUser();
@@ -8511,7 +8511,7 @@ if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");
 
 
 
-/* Supplier products open as a full-screen workspace on tablets and larger screens. */
+<!-- Supplier products open as a full-screen workspace on tablets and larger screens. -->
 <style id="rianderblog-supplier-products-fullscreen">
 .supplier-profile-products.supplier-products-fullscreen{
  position:fixed!important;inset:0!important;z-index:100500!important;
@@ -8537,9 +8537,6 @@ if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");
  .supplier-products-fullscreen>h4{font-size:18px!important}
 }
 </style>
-
-</body>
-</html>
 
 
 <!-- Final phone navigation layout: vertical menu with expandable sections; never horizontal-scroll the menu. -->
@@ -8813,3 +8810,6 @@ async function loadAdminExecutiveInsights(){
 .rb-summary-number{color:#173f68;font-size:21px;font-weight:850;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.rb-analytics-summary{padding:13px;margin:14px 0 22px}.rb-analytics-summary-title{align-items:flex-start;flex-direction:column}.rb-summary-updated{align-self:flex-start}.rb-analytics-summary-table{min-width:570px}.rb-analytics-summary-table td{padding:12px 10px}}
 </style>
+
+</body>
+</html>
