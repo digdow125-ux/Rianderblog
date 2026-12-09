@@ -1,5 +1,5 @@
 const fs=require("node:fs"),path=require("node:path"),{execFileSync}=require("node:child_process");
-const API="https://yymdyxlbdgbrgrykdspx.supabase.co/rest/v1/products?select=id,name,description,price,currency,image_url,product_image_urls,is_active&is_active=eq.true&order=id.desc";
+const API="https://yymdyxlbdgbrgrykdspx.supabase.co/rest/v1/products?select=id,name,description,price,currency,image_url,product_image_urls,is_active,supplier_id&is_active=eq.true&order=id.desc";
 const KEY="sb_publishable_S13gp2eIUUUiT3AP21YQKw_jt4U_wUn";
 const BASE="https://digdow125-ux.github.io/Rianderblog";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,7 +28,7 @@ async function saveLocalImage(p,dir){
  }
 }
 function render(p,img){
- const customerPrice=(p.currency||"MWK")==="MWK"?Math.round(Number(p.price||0)*1.02):Number((Number(p.price||0)*1.02).toFixed(2));
+ const customerPrice=p.supplier_id?((p.currency||"MWK")==="MWK"?Math.round(Number(p.price||0)*1.02):Number((Number(p.price||0)*1.02).toFixed(2))):Number(p.price||0);
  const price=(p.currency||"MWK")+" "+customerPrice;
  const desc=[String(p.description||"Discover this product on RIANDERBLOG.").replace(/\s+/g," ").slice(0,260),"Price: "+price+"."].join(" ");
  const canonical=BASE+"/share/"+p.id+"/";
