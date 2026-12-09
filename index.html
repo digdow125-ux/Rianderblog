@@ -1824,6 +1824,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     </details>
     <a href="#cart" onclick="showSection('cart');closeMenu();return false">Cart (<span id="cartCount">0</span>)</a>
     <a href="#account" id="navCreateAccount" hidden onclick="showSection('account');setAccountMode('signup');closeMenu();return false">Create account</a>
+    <a href="#myAffiliateDashboard" id="navMyAffiliateEarnings" class="affiliate-nav-primary" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard();closeMenu();return false">My Affiliate Earnings</a>
     <a href="#affiliates" id="navAffiliateCentre" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
     <a href="#account" id="navSignIn" hidden onclick="showSection('account');setAccountMode('signin');closeMenu();return false">Sign in</a>
     <a href="#messages" onclick="showSection('messages');closeMenu();return false">My messages</a>
@@ -1837,7 +1838,6 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
         <a href="#suppliers" data-notify-highlight="suppliers" onclick="showSection('suppliers');supplierShowMainPage('centre');closeMenu();return false">Business &amp; Seller Centre</a>
         <a href="./dropshipping-commissions.html">Dropshipping commissions</a>
         <a href="./international-dropshipping-partners.html">International dropshipping partners</a>
-        <a href="#myAffiliateDashboard" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard();closeMenu();return false">My Affiliate Earnings</a>
         <a href="./advertise.html">Advertise With Us</a>
       </div>
     </details>
@@ -2136,15 +2136,24 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
   
 </div>
   </section>
-  <section id="affiliates" class="panel secondary-page">
-    <h2>🤝 Affiliate Marketing Centre</h2><p>Discover company affiliate programmes and apply to promote products for commission.</p>
-    <div id="programmeList"><p class="small-note">Approved affiliate programmes will appear here.</p></div>
-    <h3>Companies: publish an affiliate programme</h3>
-    <div class="form-grid"><input id="affiliateCompany" placeholder="Company name"><input id="affiliateEmail" type="email" placeholder="Contact email"><input id="affiliateCommission" type="number" min="0" max="100" step="0.1" placeholder="Commission rate (%)"><input id="affiliateWebsite" placeholder="Company website"><textarea id="affiliateTerms" placeholder="Programme terms, eligible countries, cookie duration and payout conditions"></textarea></div>
-    <button class="primary" onclick="submitAffiliateProgramme()">Submit programme for review</button><p id="affiliateMessage" class="small-note"></p>
-    <h3>Join as an affiliate</h3>
-    <div class="form-grid"><input id="affiliateApplicantName" placeholder="Your name"><input id="affiliateApplicantEmail" type="email" placeholder="Your email"><input id="affiliatePlatform" placeholder="Website / social media profile"><input id="affiliateProgrammeId" placeholder="Programme ID to apply for"></div>
-    <button class="primary" onclick="applyAffiliate()">Apply to programme</button><p id="affiliateApplyMessage" class="small-note"></p>
+  <section id="affiliates" class="panel secondary-page rb-aff-centre-page">
+    <div class="rb-aff-centre-shell">
+      <aside class="rb-aff-centre-sidebar">
+        <div class="rb-aff-centre-brand"><span>RIANDERBLOG</span><strong>Affiliate Hub</strong></div>
+        <button type="button" class="rb-aff-side-link" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard()"><span>📊</span><span><strong>My Affiliate Earnings</strong><small>Performance and payouts</small></span></button>
+        <button type="button" class="rb-aff-side-link active" aria-current="page"><span>🤝</span><span><strong>Affiliate Centre</strong><small>Programmes and applications</small></span></button>
+      </aside>
+      <div class="rb-aff-centre-content">
+        <div class="rb-aff-centre-heading"><div><span class="rb-aff-kicker">RIANDERBLOG PARTNER NETWORK</span><h2>Affiliate Marketing Centre</h2><p>Discover company affiliate programmes and apply to promote products for commission.</p></div></div>
+        <div id="programmeList"><p class="small-note">Approved affiliate programmes will appear here.</p></div>
+        <h3>Companies: publish an affiliate programme</h3>
+        <div class="form-grid"><input id="affiliateCompany" placeholder="Company name"><input id="affiliateEmail" type="email" placeholder="Contact email"><input id="affiliateCommission" type="number" min="0" max="100" step="0.1" placeholder="Commission rate (%)"><input id="affiliateWebsite" placeholder="Company website"><textarea id="affiliateTerms" placeholder="Programme terms, eligible countries, cookie duration and payout conditions"></textarea></div>
+        <button class="primary" onclick="submitAffiliateProgramme()">Submit programme for review</button><p id="affiliateMessage" class="small-note"></p>
+        <h3>Join as an affiliate</h3>
+        <div class="form-grid"><input id="affiliateApplicantName" placeholder="Your name"><input id="affiliateApplicantEmail" type="email" placeholder="Your email"><input id="affiliatePlatform" placeholder="Website / social media profile"><input id="affiliateProgrammeId" placeholder="Programme ID to apply for"></div>
+        <button class="primary" onclick="applyAffiliate()">Apply to programme</button><p id="affiliateApplyMessage" class="small-note"></p>
+      </div>
+    </div>
   </section>
   <section id="myAffiliateDashboard" class="panel secondary-page">
     <h2>RIANDERBLOG Affiliate Dashboard</h2>
@@ -8010,6 +8019,31 @@ if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");
 .rb-aff-empty{padding:18px;border:1px dashed #dbe2ea;border-radius:9px;color:#718096;text-align:center;font-size:13px}
 @media(max-width:700px){.rb-aff-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rb-aff-grid{grid-template-columns:1fr}.rb-aff-panel{padding:14px}.rb-aff-topline{align-items:flex-start}.rb-aff-topline>.secondary{flex:none}}
 @media(max-width:380px){.rb-aff-kpis{grid-template-columns:1fr}.rb-aff-chart{gap:7px}}
+</style>
+
+
+<style id="rianderblog-affiliate-centre-layout">
+#navLinks>a.affiliate-nav-primary{font-weight:800;color:#f4d78e!important}
+.rb-aff-centre-page{padding:0!important;max-width:none!important;width:100%;min-height:calc(100vh - 90px);box-sizing:border-box}
+.rb-aff-centre-shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 90px);background:#f7f9fc;border:1px solid #e5eaf1;border-radius:14px;overflow:hidden}
+.rb-aff-centre-sidebar{background:#173452;color:#fff;padding:22px 13px;display:flex;flex-direction:column;gap:9px}
+.rb-aff-centre-brand{padding:4px 12px 20px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:8px}
+.rb-aff-centre-brand span{display:block;color:#d7b76d;font-size:10px;letter-spacing:1.5px;font-weight:800}
+.rb-aff-centre-brand strong{display:block;font-size:21px;margin-top:5px}
+.rb-aff-side-link{display:flex;align-items:center;gap:11px;text-align:left;width:100%;padding:13px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#fff;cursor:pointer;font:inherit}
+.rb-aff-side-link>span:first-child{font-size:19px}
+.rb-aff-side-link strong,.rb-aff-side-link small{display:block}
+.rb-aff-side-link strong{font-size:13px}
+.rb-aff-side-link small{font-size:10px;color:#c4d1df;margin-top:3px}
+.rb-aff-side-link.active{background:#fff;color:#173452}
+.rb-aff-side-link.active small{color:#6b7d90}
+.rb-aff-centre-content{padding:clamp(16px,3vw,32px);min-width:0;background:#f7f9fc}
+.rb-aff-centre-heading{padding-bottom:17px;margin-bottom:18px;border-bottom:1px solid #e2e8f0}
+.rb-aff-centre-heading h2{margin:5px 0;color:#173452}
+.rb-aff-centre-heading p{margin:4px 0;color:#718096;font-size:13px}
+.rb-aff-centre-content>#programmeList,.rb-aff-centre-content>.form-grid{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px}
+.rb-aff-centre-content>h3{margin:24px 0 10px;color:#173452}
+@media(max-width:700px){.rb-aff-centre-shell{grid-template-columns:1fr;min-height:0}.rb-aff-centre-sidebar{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.rb-aff-centre-brand{grid-column:1/-1;padding:4px 6px 12px;margin-bottom:2px}.rb-aff-side-link{padding:10px 8px;align-items:flex-start}.rb-aff-side-link strong{font-size:11px}.rb-aff-side-link small{font-size:9px}.rb-aff-centre-content{padding:15px 12px}}
 </style>
 
 </body>
