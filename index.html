@@ -1768,7 +1768,28 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
  #navLinks{visibility:visible}
 }
 </style>
-</head>
+<style id="rianderblog-phone-navigation-and-three-column-products">
+@media(max-width:900px){
+ nav[aria-label="Main navigation"]{position:relative!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;width:100%!important;min-height:54px!important;padding:7px 12px!important;gap:8px!important;overflow:visible!important;z-index:1100!important}
+ nav[aria-label="Main navigation"] .menu-toggle{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;min-width:92px!important;width:auto!important;height:42px!important;margin:0!important;padding:0 11px!important;white-space:nowrap!important}
+ nav[aria-label="Main navigation"] .nav-links{display:none!important;position:absolute!important;top:calc(100% + 5px)!important;left:12px!important;right:auto!important;bottom:auto!important;transform:none!important;width:min(340px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 105px)!important;overflow-x:hidden!important;overflow-y:auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:0!important;padding:8px!important;margin:0!important;background:var(--navy2)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:10px!important;box-shadow:0 12px 28px rgba(0,0,0,.25)!important;z-index:20000!important}
+ nav[aria-label="Main navigation"] .nav-links.open{display:flex!important}
+ nav[aria-label="Main navigation"] .nav-links>a{display:flex!important;align-items:center!important;width:100%!important;min-height:42px!important;padding:11px 12px!important;margin:0!important;color:#fff!important;text-align:left!important;white-space:normal!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+ nav[aria-label="Main navigation"] .nav-more{display:block!important;width:100%!important;text-align:left!important}
+ nav[aria-label="Main navigation"] .nav-more>summary{display:block!important;width:100%!important;padding:12px!important;color:#fff!important;text-align:left!important;cursor:pointer!important}
+ nav[aria-label="Main navigation"] .nav-more-menu{position:static!important;transform:none!important;width:100%!important;min-width:0!important;max-height:45vh!important;margin:4px 0 0!important;overflow-y:auto!important;box-shadow:none!important;background:#132844!important}
+ nav[aria-label="Main navigation"] .nav-more-menu a{display:block!important;width:100%!important;padding:11px 12px!important}
+}
+@media(max-width:650px){
+ #productList.products{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important}
+ #productList .product{min-width:0!important;padding:6px!important}
+ #productList .product-card-open img,#productList .product-image-placeholder{height:clamp(82px,25vw,125px)!important}
+ #productList .product h3{font-size:11px!important;line-height:1.25!important}
+ #productList .price{font-size:12px!important}
+ #productList .product-actions{grid-template-columns:1fr!important;gap:4px!important}
+ #productList .product-actions button{padding:7px 3px!important;font-size:10px!important}
+}
+</style></head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
 <header>
