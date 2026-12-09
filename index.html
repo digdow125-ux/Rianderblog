@@ -3780,6 +3780,35 @@ async function exportExternalAffiliateReport(){
  }catch(e){alert('Export failed: '+e.message);}
 }
 
+// Expire unpaid and cancelled orders after their own 24-hour window.
+async function expireStaleMarketplaceOrders(){
+  const cutoff=Date.now()-24*60*60*1000;
+  const {data:orders,error}=await db.from("orders")
+    .select("id,order_status,payment_status,created_at,updated_at")
+    .neq("order_status","expired")
+    .limit(2000);
+  if(error)throw error;
+  const expired=(orders||[]).filter(order=>{
+    if(order.order_status==="cancelled"){
+      const cancelledAt=Date.parse(order.updated_at||order.created_at||"");
+      return Number.isFinite(cancelledAt)&&cancelledAt<=cutoff;
+    }
+    if(order.payment_status!=="paid"){
+      const placedAt=Date.parse(order.created_at||"");
+      return Number.isFinite(placedAt)&&placedAt<=cutoff;
+    }
+    return false;
+  });
+  for(const order of expired){
+    const {error:updateError}=await db.from("orders")
+      .update({order_status:"expired"})
+      .eq("id",order.id)
+      .neq("order_status","expired");
+    if(updateError)throw updateError;
+  }
+  return expired.length;
+}
+
 // LOAD CUSTOMER ORDERS
 async function loadAdminOrdersTable() {
   const box = document.getElementById("adminOrderList");
@@ -3787,6 +3816,7 @@ async function loadAdminOrdersTable() {
   box.textContent = "Loading orders...";
   try {
     await adminGuard();
+    await expireStaleMarketplaceOrders();
     const { data, error } = await db.from("orders").select("*").neq("order_status","expired").order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
     if (!data || data.length === 0) { box.textContent = "No customer orders found."; return; }
@@ -3873,7 +3903,7 @@ async function adminSaveOrderTracking(orderId){
     if(order.payment_status!=='paid' && status!=='cancelled'){
       throw new Error('This order must have confirmed payment before it can move into fulfilment or delivery.');
     }
-    const statusUpdate={order_status:status};if(status==='processing'&&order.order_status==='awaiting_admin_approval'){statusUpdate.approved_by=user.id;statusUpdate.approved_at=new Date().toISOString();}const {data:updated,error:updateError}=await db.from('orders').update(statusUpdate).eq('id',orderId).select('id').maybeSingle();
+    const statusUpdate={order_status:status};if(status==='cancelled')statusUpdate.updated_at=new Date().toISOString();if(status==='processing'&&order.order_status==='awaiting_admin_approval'){statusUpdate.approved_by=user.id;statusUpdate.approved_at=new Date().toISOString();}const {data:updated,error:updateError}=await db.from('orders').update(statusUpdate).eq('id',orderId).select('id').maybeSingle();
     if(updateError)throw updateError;
     if(!updated)throw new Error('Order status was not updated. Check administrator access.');
     const {error:historyError}=await db.from('order_tracking_updates').insert({
