@@ -2808,9 +2808,17 @@ async function showSection(id){
   // Enforce administrator access on the server before opening the Admin Dashboard.
   if(id==="adminPanel"){
     try{
-      const {data,error}=await db.rpc('is_riander_admin');
-      if(error||data!==true)throw new Error('Only the owner and invited active Admin Support Staff can open the Admin Dashboard.');
+      const {data:{user},error:userError}=await db.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error('Please sign in with your RIANDERBLOG administrator account.');
+      if(user.id!==ADMIN_USER_ID){
+        const {data,error}=await db.rpc('is_riander_admin');
+        if(error)throw error;
+        if(data!==true)throw new Error('Only the owner and invited active Admin Support Staff can open the Admin Dashboard.');
+      }
     }catch(error){
+      const status=document.getElementById('adminStatus');
+      if(status)status.textContent=error?.message||'Administrator access is required.';
       alert(error?.message||'Administrator access is required.');
       return false;
     }
@@ -3599,7 +3607,7 @@ function saveCart() {
 
 
 function isAdminSession(user){return !!user && user.id===ADMIN_USER_ID;}
-async function adminGuard(){const {data,error}=await db.rpc('is_riander_admin');if(error)throw error;if(data!==true)throw new Error('Active administrator access required.');}
+async function adminGuard(){const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(user&&user.id===ADMIN_USER_ID)return;const {data,error}=await db.rpc('is_riander_admin');if(error)throw error;if(data!==true)throw new Error('Active administrator access required.');}
 function adminMessage(id,msg){const el=document.getElementById(id);if(el)el.textContent=msg;}
 
 // Customer Rewards: approved sponsored activities only; never reward ad clicks or impressions.
