@@ -2593,11 +2593,19 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 
 <section id="visitorAnalyticsPanel" class="panel secondary-page admin-box admin-only rb-analytics" style="display:none">
   <div class="rb-analytics-header"><div class="rb-analytics-heading"><span class="admin-kicker">RIANDERBLOG · MANAGEMENT INSIGHTS</span><h2>Website analytics</h2><p>Understand your audience, monitor traffic and see which marketplace pages attract attention.</p><span class="rb-analytics-live"><i></i> Visitor reporting</span></div><button class="primary rb-analytics-refresh" type="button" onclick="loadVisitorAnalytics()">↻ Refresh analytics</button></div>
-  <div class="rb-analytics-kpis">
-    <article class="rb-analytics-kpi"><span class="rb-kpi-icon">◎</span><div><p>Total unique visitors</p><strong id="visitorTotalVisits">—</strong><small>Recorded visitor identities</small></div></article>
-    <article class="rb-analytics-kpi"><span class="rb-kpi-icon">◷</span><div><p>Visitors today</p><strong id="visitorTodayVisits">—</strong><small>Unique visitors today</small></div></article>
-    <article class="rb-analytics-kpi"><span class="rb-kpi-icon">↗</span><div><p>Visitors this week</p><strong id="visitorTodayUnique">—</strong><small>Weekly audience reach</small></div></article>
-  </div>
+  <section class="rb-analytics-summary" aria-label="Visitor summary">
+    <div class="rb-analytics-summary-title"><div><span class="admin-kicker">AUDIENCE SNAPSHOT</span><h3>Website visitor summary</h3><p>Key visitor figures at a glance, before the traffic graphs.</p></div><span class="rb-summary-updated">Live report</span></div>
+    <div class="rb-analytics-table-wrap rb-summary-table-wrap">
+      <table class="rb-analytics-table rb-analytics-summary-table">
+        <thead><tr><th>Metric</th><th>Visitors</th><th>Reporting period</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Total unique visitors</strong></td><td><strong class="rb-summary-number" id="visitorTotalVisits">—</strong></td><td>All recorded history</td><td>Distinct visitor identities recorded by the website</td></tr>
+          <tr><td><strong>Today's visitors</strong></td><td><strong class="rb-summary-number" id="visitorTodayVisits">—</strong></td><td>Today</td><td>Distinct visitors recorded so far today</td></tr>
+          <tr><td><strong>Visitors this week</strong></td><td><strong class="rb-summary-number" id="visitorTodayUnique">—</strong></td><td>Last 7 days</td><td>Distinct visitor identities within the weekly reporting window</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
   <div class="rb-analytics-section-heading"><div><span class="admin-kicker">TRAFFIC OVERVIEW</span><h3>Visitor activity</h3><p>Daily unique visitors recorded over the last seven days.</p></div></div>
   <div class="rb-analytics-grid">
     <article class="rb-analytics-card"><div class="rb-card-heading"><div><h4>Traffic trend</h4><p>Daily visitor trend · last 7 days</p></div><span class="rb-chart-key"><i></i> Visitors</span></div><div id="visitorDailyChart" class="rb-analytics-daily-chart" aria-label="Line graph of daily unique visitors"><p class="small-note">Loading visitor chart…</p></div></article>
@@ -8789,4 +8797,19 @@ async function loadAdminExecutiveInsights(){
   nav[aria-label="Main navigation"] #navLinks > .nav-more > summary {position:relative!important}
 }
 
+
+.rb-analytics-summary{margin:18px 0 28px;padding:18px;background:#fff;border:1px solid #e5eaf1;border-radius:15px;box-shadow:0 3px 12px #102d5008}
+.rb-analytics-summary-title{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:0 2px 14px}
+.rb-analytics-summary-title .admin-kicker{color:#e27623;font-size:10px;letter-spacing:.14em;font-weight:800}
+.rb-analytics-summary-title h3{margin:5px 0;color:#173653;font-size:20px}
+.rb-analytics-summary-title p{margin:0;color:#718096;font-size:13px}
+.rb-summary-updated{flex:0 0 auto;padding:7px 11px;border-radius:20px;background:#eaf5ef;color:#24734e;font-size:11px;font-weight:800}
+.rb-summary-table-wrap{border-color:#e5eaf1}
+.rb-analytics-summary-table{min-width:620px}
+.rb-analytics-summary-table th{background:#edf3f9;color:#405873}
+.rb-analytics-summary-table td{padding:15px 14px;vertical-align:middle}
+.rb-analytics-summary-table td:first-child{color:#1c3855}
+.rb-analytics-summary-table td:nth-child(2){background:#fbfcfe}
+.rb-summary-number{color:#173f68;font-size:21px;font-weight:850;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.rb-analytics-summary{padding:13px;margin:14px 0 22px}.rb-analytics-summary-title{align-items:flex-start;flex-direction:column}.rb-summary-updated{align-self:flex-start}.rb-analytics-summary-table{min-width:570px}.rb-analytics-summary-table td{padding:12px 10px}}
 </style>
