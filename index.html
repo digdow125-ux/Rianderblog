@@ -7791,3 +7791,54 @@ document.addEventListener('DOMContentLoaded',function(){
 
 </body>
 </html>
+
+
+<!-- Final phone navigation layout: vertical menu with expandable sections; never horizontal-scroll the menu. -->
+<style id="rianderblog-phone-nav-accordion-final">
+@media (max-width: 650px) {
+  nav[aria-label="Main navigation"] { position:relative!important; display:flex!important; flex-direction:row!important; align-items:center!important; justify-content:flex-start!important; overflow:visible!important; }
+  nav[aria-label="Main navigation"] #navLinks,
+  nav[aria-label="Main navigation"] #navLinks.open {
+    position:absolute!important; top:calc(100% + 6px)!important; left:12px!important; right:auto!important;
+    width:min(340px,calc(100vw - 24px))!important; max-width:calc(100vw - 24px)!important;
+    max-height:calc(100dvh - 105px)!important; overflow-x:hidden!important; overflow-y:auto!important;
+    flex-direction:column!important; flex-wrap:nowrap!important; align-items:stretch!important; justify-content:flex-start!important;
+    gap:2px!important; padding:8px!important; box-sizing:border-box!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks:not(.open) { display:none!important; }
+  nav[aria-label="Main navigation"] #navLinks.open { display:flex!important; }
+  nav[aria-label="Main navigation"] #navLinks>a,
+  nav[aria-label="Main navigation"] #navLinks>.nav-more {
+    display:block!important; width:100%!important; min-width:0!important; max-width:100%!important;
+    box-sizing:border-box!important; white-space:normal!important; margin:0!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>a { padding:11px 12px!important; text-align:left!important; }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more>summary {
+    display:flex!important; align-items:center!important; justify-content:space-between!important;
+    width:100%!important; box-sizing:border-box!important; padding:12px!important; text-align:left!important;
+    white-space:normal!important; cursor:pointer!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more>summary::after { content:"⌄"!important; margin-left:12px!important; }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more[open]>summary::after { content:"⌃"!important; }
+  nav[aria-label="Main navigation"] #navLinks .nav-more-menu {
+    position:static!important; display:flex!important; flex-direction:column!important; width:100%!important;
+    min-width:0!important; max-width:100%!important; max-height:none!important; overflow:visible!important;
+    transform:none!important; margin:4px 0 4px!important; padding:4px 0 4px 12px!important;
+    box-sizing:border-box!important; box-shadow:none!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks .nav-more-menu a {
+    display:block!important; width:100%!important; box-sizing:border-box!important;
+    padding:10px 12px!important; white-space:normal!important; text-align:left!important;
+  }
+}
+</style>
+<script>
+/* Close every expandable menu section when the phone navigation closes. */
+(function(){
+  const oldClose=window.closeMenu;
+  window.closeMenu=function(){
+    document.querySelectorAll('#navLinks .nav-more[open]').forEach(item=>item.open=false);
+    if(typeof oldClose==='function') oldClose();
+  };
+})();
+</script>
