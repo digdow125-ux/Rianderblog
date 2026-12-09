@@ -1974,6 +1974,38 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(prefers-reduced-motion:reduce){#adminPanel .admin-tab{animation:none}#adminPanel button,#staffPanel button{transition:none}}
 </style>
 
+<style id="rianderblog-executive-data-views">
+#staffPanel .staff-directory-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:14px 0}
+#staffPanel .staff-directory-stat{padding:14px;border:1px solid #e3e9f0;border-radius:13px;background:linear-gradient(145deg,#fff,#f7f9fc)}
+#staffPanel .staff-directory-stat strong{display:block;color:#173653;font-size:25px}
+#staffPanel .staff-directory-stat span{color:#718096;font-size:11px}
+#staffPanel .staff-members-table{min-width:820px!important}
+#staffPanel .staff-members-table th{padding:14px!important;background:#142d4b!important;color:#fff!important;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+#staffPanel .staff-members-table td{padding:13px!important;vertical-align:middle}
+#staffPanel .staff-member-identity{display:flex;align-items:center;gap:11px;min-width:190px}
+#staffPanel .staff-member-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:2px solid #fff;border-radius:16px;background:linear-gradient(145deg,#102744,#3d6686);box-shadow:0 4px 12px #1027442a;color:#f6d895;font-size:15px;font-weight:900}
+#staffPanel .staff-member-email{font-weight:850;color:#193653;overflow-wrap:anywhere}
+#staffPanel .staff-member-caption{font-size:10px;color:#8491a2;margin-top:3px}
+#staffPanel .staff-member-role{display:inline-flex;padding:6px 9px;border:1px solid #e2e8f0;border-radius:20px;background:#f5f8fc;color:#38516c;font-size:10px;font-weight:800}
+#staffPanel .staff-member-permissions{max-width:260px;color:#68788c;font-size:11px;line-height:1.5}
+#staffPanel .staff-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
+#staffPanel .staff-directory-heading h3{margin:0}
+#staffPanel .staff-directory-note{padding:12px 14px;border:1px solid #ead9ae;border-radius:11px;background:#fffaf0;color:#715a2b;font-size:11px;line-height:1.55}
+#adminPanel .rb-executive-chart-card{margin:18px 0;padding:20px;border:1px solid #e1e8f0;border-radius:17px;background:#fff;box-shadow:0 7px 22px rgba(16,39,65,.045)}
+#adminPanel .rb-executive-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#adminPanel .rb-executive-chart-head h3{margin:4px 0;color:#173653}
+#adminPanel .rb-executive-chart-head p{margin:5px 0;color:#77869a;font-size:11px}
+#adminPanel .rb-chart-legend{display:flex;flex-wrap:wrap;gap:13px;margin:12px 0;color:#62748a;font-size:11px}
+#adminPanel .rb-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+#adminPanel .rb-chart-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#adminPanel .rb-line-chart{width:100%;height:auto;display:block;overflow:visible}
+#adminPanel .rb-chart-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:11px}
+#adminPanel .rb-chart-table th{background:#f2f5f9!important;color:#53667e!important;text-transform:none!important;letter-spacing:0!important}
+#adminPanel .rb-chart-table th,#adminPanel .rb-chart-table td{padding:9px 11px!important;border-bottom:1px solid #edf1f5;text-align:right}
+#adminPanel .rb-chart-table th:first-child,#adminPanel .rb-chart-table td:first-child{text-align:left}
+#adminPanel .rb-chart-empty{padding:24px;text-align:center;border:1px dashed #d5dee9;border-radius:12px;color:#718096;background:#f8fafc;font-size:12px}
+@media(max-width:650px){#staffPanel .staff-member-avatar{width:42px;height:42px;flex-basis:42px;border-radius:14px}#adminPanel .rb-executive-chart-card{padding:14px}}
+</style>
 </head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
@@ -2512,7 +2544,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 </div>
 <div id="staffManagementList" class="admin-workspace-panel" style="display:block">
 <h3>Assigned work</h3><div id="ownerStaffTasksList">Loading assigned work…</div>
-<h3>My Staff</h3><p class="small-note">All invited General and Delivery &amp; Assembly staff appear in this table.</p><div id="staffMembersList" aria-live="polite">Loading staff…</div>
+<h3>My Staff</h3><p class="small-note">All invited General and Delivery &amp; Assembly staff appear in this table.</p><div class="staff-directory-heading"><div><span class="admin-kicker">PEOPLE &amp; PERMISSIONS</span><h3>My Staff</h3><p class="small-note">Team directory with profile-style avatars, roles, permissions and account status.</p></div><button type="button" class="secondary" onclick="loadStaffMembers()">↻ Refresh staff</button></div><div id="staffDirectorySummary" class="staff-directory-summary"></div><div class="staff-directory-note">Staff profile avatars show initials until an actual profile photo is added. Access and permissions remain under administrator control.</div><div id="staffMembersList" aria-live="polite">Loading staff…</div>
 </div>
 </div>
 <div id="staffTaskCommandBar" style="display:none;margin:14px 0 18px;padding:16px;border:1px solid #dce4ee;border-left:5px solid #c9a34e;border-radius:12px;background:#fff;box-shadow:0 5px 18px #172d4909" aria-live="polite"></div>
@@ -2642,6 +2674,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <div class="admin-overview-intro">
       <div><span class="admin-kicker">WORKSPACE</span><h3>Welcome to your control centre</h3><p>Choose a workspace below to manage orders, products, suppliers, customer care and marketplace finances.</p></div>
     </div>
+<section class="rb-executive-chart-card" aria-labelledby="rbExecutiveTrendTitle"><div class="rb-executive-chart-head"><div><span class="admin-kicker">BUSINESS INTELLIGENCE</span><h3 id="rbExecutiveTrendTitle">Marketplace growth trends</h3><p>Monthly new accounts, product listings and orders · last six months</p></div><button type="button" class="secondary" onclick="loadAdminExecutiveInsights()">↻ Refresh trends</button></div><div id="rbExecutiveTrendStatus" class="small-note" role="status">Preparing marketplace trends…</div><div id="rbExecutiveTrendLegend" class="rb-chart-legend"></div><div id="rbExecutiveTrendChart" aria-label="Line graph of monthly marketplace growth" role="img"><div class="rb-chart-empty">Trend graph will appear when data is loaded.</div></div><div id="rbExecutiveTrendTable"></div></section>
     <div class="admin-quick-grid">
       <button class="admin-quick-card" onclick="adminShowTab('orders')"><span>📦</span><strong>Manage orders</strong><small>Review payments and customer orders</small><b>Open orders →</b></button>
       <button class="admin-quick-card" onclick="adminShowTab('products')"><span>🛍️</span><strong>Manage products</strong><small>Publish products and review submissions</small><b>Open products →</b></button>
@@ -4435,6 +4468,7 @@ async function loadAdminDashboard() {
 
     await loadAdminOrdersTable();
     renderAdminProducts();
+    await loadAdminExecutiveInsights();
 
   } catch (error) {
     const status = document.getElementById("adminStatus");
@@ -7301,6 +7335,8 @@ async function loadStaffMembers(){
   if(r.error)throw r.error;
   const staff=r.data||[];
   const active=staff.filter(x=>x.status==='active'&&x.user_id);
+  const summary=document.getElementById('staffDirectorySummary');
+  if(summary){const suspended=staff.filter(x=>x.status!=='active').length;const general=staff.filter(x=>x.permissions?.staff_type!=='delivery_assembly').length;const delivery=staff.filter(x=>x.permissions?.staff_type==='delivery_assembly').length;summary.innerHTML='<div class="staff-directory-stat"><strong>'+staff.length+'</strong><span>Total team members</span></div><div class="staff-directory-stat"><strong>'+active.length+'</strong><span>Active staff</span></div><div class="staff-directory-stat"><strong>'+suspended+'</strong><span>Suspended / inactive</span></div><div class="staff-directory-stat"><strong>'+general+'</strong><span>General staff</span></div><div class="staff-directory-stat"><strong>'+delivery+'</strong><span>Delivery &amp; assembly</span></div>';}
   if(select){select.innerHTML='<option value="">Choose staff member</option>'+active.map(x=>'<option value="'+escapeHTML(x.user_id)+'" data-staff-type="'+escapeHTML(x.permissions?.staff_type||'general')+'">'+escapeHTML(x.email)+' · '+escapeHTML(x.permissions?.staff_type==='delivery_assembly'?'Delivery & Assembly':'General')+'</option>').join('');updateExtraTaskTypes();}
   if(!staff.length){
    box.innerHTML='<p class="small-note">No staff invited yet. Use “Invite staff” to add your first team member.</p>';
@@ -7315,9 +7351,9 @@ async function loadStaffMembers(){
    const isWorkspaceUnlocked=x.permissions?.workspace_manual_unlock===true;
    const workspaceButton=x.status==='active'?'<button class="secondary" type="button" onclick="setStaffWorkspaceUnlock(\''+x.id+'\','+(!isWorkspaceUnlocked)+')">'+(isWorkspaceUnlocked?'Lock workspace':'Unlock workspace')+'</button>':'';
    const editor='<div id="staffPermissionEditor-'+x.id+'" data-staff-type="'+escapeHTML(x.permissions?.staff_type||'general')+'" style="display:none;padding:12px;background:#f7f9fc;border-radius:10px"><strong>Staff permissions</strong><div class="staff-permission-grid">'+Object.entries(STAFF_LABELS).map(([k,label])=>'<label><input type="checkbox" data-staff-permission="'+k+'" '+(x.permissions?.[k]?'checked':'')+'> '+escapeHTML(label)+'</label>').join('')+'</div><button class="primary" type="button" onclick="saveStaffPermissions(\''+x.id+'\')">Save changes</button> <span id="staffPermissionStatus-'+x.id+'" class="small-note"></span></div>';
-   return '<tr><td data-label="Email"><strong>'+escapeHTML(x.email)+'</strong></td><td data-label="Staff type">'+role+'</td><td data-label="Permissions"><span title="'+escapeHTML(labels)+'">'+escapeHTML(labels)+'</span></td><td data-label="Status"><span class="'+statusClass+'">'+escapeHTML(x.status)+'</span></td><td data-label="Actions" class="admin-catalogue-actions"><div class="admin-row-actions"><button type="button" class="admin-row-actions-toggle" aria-label="Show staff actions" aria-expanded="false" onclick="toggleAdminRowActions(this)">⌄</button><div class="admin-row-actions-menu" hidden><button class="secondary" type="button" onclick="staffTogglePermissionEditor(\''+x.id+'\')">Edit permissions</button>'+workspaceButton+'<button class="secondary" type="button" onclick="setStaffStatus(\''+x.id+'\',\''+next+'\')">'+action+'</button><button type="button" style="background:#fee2e2;color:#991b1b" onclick="deleteStaffMember(\''+x.id+'\')">Delete</button></div></div></td></tr><tr><td colspan="5">'+editor+'</td></tr>';
+   const initials=(String(x.email||'RB').split('@')[0].split(/[._-]+/).filter(Boolean).slice(0,2).map(v=>v.charAt(0).toUpperCase()).join('')||'RB');const identity='<div class="staff-member-identity"><div class="staff-member-avatar" aria-label="Staff avatar for '+escapeHTML(x.email)+'">'+escapeHTML(initials)+'</div><div><div class="staff-member-email">'+escapeHTML(x.email)+'</div><div class="staff-member-caption">RIANDERBLOG team member</div></div></div>';return '<tr><td data-label="Staff profile">'+identity+'</td><td data-label="Staff type"><span class="staff-member-role">'+role+'</span></td><td data-label="Permissions"><div class="staff-member-permissions" title="'+escapeHTML(labels)+'">'+escapeHTML(labels)+'</div></td><td data-label="Status"><span class="'+statusClass+'">'+escapeHTML(x.status)+'</span></td><td data-label="Actions" class="admin-catalogue-actions"><div class="admin-row-actions"><button type="button" class="admin-row-actions-toggle" aria-label="Show staff actions" aria-expanded="false" onclick="toggleAdminRowActions(this)">⌄</button><div class="admin-row-actions-menu" hidden><button class="secondary" type="button" onclick="staffTogglePermissionEditor(\''+x.id+'\')">Edit permissions</button>'+workspaceButton+'<button class="secondary" type="button" onclick="setStaffStatus(\''+x.id+'\',\''+next+'\')">'+action+'</button><button type="button" style="background:#fee2e2;color:#991b1b" onclick="deleteStaffMember(\''+x.id+'\')">Delete</button></div></div></td></tr><tr><td colspan="5">'+editor+'</td></tr>';
   }).join('');
-  box.innerHTML='<div style="width:100%;overflow-x:auto"><table class="staff-members-table" style="width:100%;border-collapse:collapse;min-width:760px"><thead><tr><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Staff email</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Staff type</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Permissions</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Status</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  box.innerHTML='<div style="width:100%;overflow-x:auto"><table class="staff-members-table" style="width:100%;border-collapse:collapse;min-width:820px"><thead><tr><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Staff profile</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Staff type</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Permissions</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Status</th><th style="text-align:left;padding:12px;border-bottom:1px solid #dce2ea">Actions</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
  }catch(error){
   console.error('RIANDERBLOG My Staff list:',error);
   if(box)box.textContent='Could not load My Staff: '+(error?.message||'Unknown database error')+'. Tap Refresh to try again.';
@@ -8279,6 +8315,25 @@ if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");
     if(typeof oldClose==='function') oldClose();
   };
 })();
+async function loadAdminExecutiveInsights(){
+ const status=document.getElementById('rbExecutiveTrendStatus'),chart=document.getElementById('rbExecutiveTrendChart'),legend=document.getElementById('rbExecutiveTrendLegend'),table=document.getElementById('rbExecutiveTrendTable');if(!chart||!status)return;
+ status.textContent='Loading six-month marketplace activity…';chart.innerHTML='<div class="rb-chart-empty">Loading live records…</div>';
+ try{
+  await adminGuard();const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),start:new Date(d.getFullYear(),d.getMonth(),1),end:new Date(d.getFullYear(),d.getMonth()+1,1)});}
+  const sources=[{label:'New accounts',color:'#c39a48',table:'profiles'},{label:'New products',color:'#315f8b',table:'products'},{label:'New orders',color:'#3d927b',table:'orders'}];
+  const fetched=await Promise.all(sources.map(async src=>{const res=await db.from(src.table).select('created_at').gte('created_at',months[0].start.toISOString()).lt('created_at',now.toISOString()).limit(5000);if(res.error)throw new Error(src.label+': '+res.error.message);return {...src,rows:res.data||[]};}));
+  const series=fetched.map(src=>({...src,values:months.map(m=>src.rows.filter(row=>{const d=new Date(row.created_at);return d>=m.start&&d<m.end;}).length)}));const max=Math.max(1,...series.flatMap(x=>x.values));
+  const W=760,H=260,L=42,R=18,T=18,B=42,pw=W-L-R,ph=H-T-B,x=i=>L+i*pw/(months.length-1),y=v=>T+ph-v/max*ph;
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=Math.round(max*f),yy=y(v);return '<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#e8edf3"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end" fill="#8491a2" font-size="10">'+v+'</text>';}).join('');
+  const labels=months.map((m,i)=>'<text x="'+x(i)+'" y="'+(H-13)+'" text-anchor="middle" fill="#77869a" font-size="10">'+m.label+'</text>').join('');
+  const lines=series.map(src=>'<polyline points="'+src.values.map((v,i)=>x(i)+','+y(v)).join(' ')+'" fill="none" stroke="'+src.color+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'+src.values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4.5" fill="'+src.color+'" stroke="#fff" stroke-width="2"><title>'+src.label+': '+v+' · '+months[i].label+'</title></circle>').join('')).join('');
+  chart.innerHTML='<svg class="rb-line-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Monthly new accounts, products and orders over six months">'+grid+lines+labels+'</svg>';
+  legend.innerHTML=series.map(src=>'<span><i class="rb-chart-dot" style="background:'+src.color+'"></i>'+src.label+'</span>').join('');
+  table.innerHTML='<div style="overflow-x:auto"><table class="rb-chart-table"><thead><tr><th>Month</th>'+series.map(x=>'<th>'+x.label+'</th>').join('')+'</tr></thead><tbody>'+months.map((m,i)=>'<tr><td>'+m.label+'</td>'+series.map(src=>'<td>'+src.values[i]+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  status.textContent='Live database records loaded. These are newly created records per month, not total running balances.';
+ }catch(e){console.error('Executive trends:',e);status.textContent='Trend data could not be loaded: '+(e?.message||'Unknown error');chart.innerHTML='<div class="rb-chart-empty">No estimated figures are shown. The graph needs accessible creation-date records from the marketplace database.</div>';if(legend)legend.innerHTML='';if(table)table.innerHTML='';}
+}
+
 </script>
 
 
