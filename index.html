@@ -8004,3 +8004,24 @@ document.addEventListener('DOMContentLoaded',function(){
   #productList .product h3 {font-size:clamp(10px,2.8vw,12px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
 }
 </style>
+
+
+<!-- Keep each expandable navigation submenu hidden until its own heading is opened. -->
+<style id="rianderblog-nav-submenu-visibility-fix">
+@media (max-width:650px) {
+  nav[aria-label="Main navigation"] #navLinks .nav-more:not([open]) > .nav-more-menu {
+    display:none!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks .nav-more[open] > .nav-more-menu {
+    display:flex!important; position:static!important; float:none!important;
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    max-height:none!important; height:auto!important; overflow:visible!important;
+    transform:none!important; margin:3px 0 7px!important; box-sizing:border-box!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks > .nav-more {
+    position:relative!important; flex:0 0 auto!important; height:auto!important;
+    min-height:0!important; overflow:visible!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks > .nav-more > summary {position:relative!important}
+}
+</style>
