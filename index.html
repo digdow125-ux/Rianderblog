@@ -2836,7 +2836,7 @@ async function showSection(id){
         }
         const account=document.getElementById("account");
         if(!account)throw new Error("Account profile section is unavailable.");
-        document.querySelectorAll("main > section, body > section").forEach(section=>{
+        document.querySelectorAll("main > section, body > section, .secondary-page").forEach(section=>{
           const storefront=section.id==="products"||section.classList.contains("benefits")||section.classList.contains("hero");
           section.style.display=storefront?"none":(section.id==="account"?"block":"none");
         });
@@ -2855,7 +2855,7 @@ async function showSection(id){
   const target=document.getElementById(id);
   if(!target){console.warn("RIANDERBLOG: section not found:",id);return false;}
   const home=(id==="products");
-  document.querySelectorAll("main > section, body > section").forEach(section=>{
+  document.querySelectorAll("main > section, body > section, .secondary-page").forEach(section=>{
     const storefront=section.id==="products"||section.classList.contains("benefits")||section.classList.contains("hero");
     section.style.display=storefront?(home?"":"none"):(section.id===id?"block":"none");
   });
