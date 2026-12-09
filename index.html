@@ -7533,22 +7533,18 @@ async function staffReviewFulfilment(id,action){
   try{
    await loadClientLibrary();
    const client=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"rianderblog-public-catalogue-recovery-v2"}});
-   const result=await client.from("products").select("id,name,description,price,currency,category,image_url,is_active").eq("is_active",true).order("created_at",{ascending:false});
+   const result=await client.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
    if(result.error)throw result.error;
    const products=result.data||[];
    if(!products.length){box.textContent="No active products are published at the moment.";return;}
-   if(box.querySelector(".product"))return;
-   const grid=document.createDocumentFragment();
-   products.forEach(p=>{
-    const card=make("article","product");
-    const imageUrl=String(p.image_url||"");
-    if(imageUrl.startsWith("https://")||imageUrl.startsWith("http://")){const img=make("img");img.src=imageUrl;img.alt=String(p.name||"Product");img.loading="lazy";img.onerror=()=>img.remove();card.appendChild(img);}
-    card.appendChild(make("h3","",p.name||"Product"));
-    card.appendChild(make("p","price",(p.currency||"USD")+" "+Number(p.price||0).toLocaleString()));
-    grid.appendChild(card);
-   });
-   box.replaceChildren(grid);
-   console.warn("RIANDERBLOG recovery catalogue displayed "+products.length+" active products.");
+   // Use the same catalogue renderer as the signed-in storefront. This keeps
+   // search, category filters, product details, stock checks and Add to Cart
+   // working even when the primary authenticated catalogue request is delayed.
+   allProducts=products;
+   displayProducts();
+   if(typeof updateCart==="function")updateCart();
+   if(typeof renderAdminProducts==="function")renderAdminProducts();
+   console.warn("RIANDERBLOG recovery catalogue initialised with "+products.length+" active products.");
   }catch(error){
    console.error("RIANDERBLOG independent catalogue recovery:",error);
    if(!box.querySelector(".product"))box.textContent="Products could not load: "+(error&&error.message?error.message:"Please check your connection and refresh.");
