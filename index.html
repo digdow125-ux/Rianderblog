@@ -1743,6 +1743,31 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
  .admin-stat-grid,.admin-quick-grid,.staff-task-grid{grid-template-columns:1fr}
 }
 </style>
+
+<style id="rianderblog-phone-menu-and-three-products">
+/* Final responsive overrides: 3 marketplace cards per row and reliable phone menu. */
+@media(max-width:650px){
+ #productList.products{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #productList .product{min-width:0!important;padding:5px!important}
+ #productList .product-card-open img,#productList .product-image-placeholder{height:clamp(76px,25vw,112px)!important}
+ #productList .product-card-info{padding:5px 1px 1px!important}
+ #productList .product h3{font-size:11px!important;line-height:1.25!important;overflow-wrap:anywhere}
+ #productList .price{font-size:12px!important;line-height:1.2!important}
+ #productList .product-actions{grid-template-columns:1fr!important;gap:4px!important}
+ #productList .product-actions button{min-height:32px!important;padding:6px 3px!important;font-size:10px!important}
+ nav[aria-label="Main navigation"]{position:relative!important;z-index:10020!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;min-height:54px!important;padding:6px 12px!important;overflow:visible!important}
+ #menuToggle{display:flex!important;position:relative!important;z-index:10022!important;flex:0 0 auto!important;min-width:88px!important;min-height:42px!important;align-items:center!important;justify-content:center!important;gap:8px!important;cursor:pointer!important;touch-action:manipulation!important}
+ #navLinks{display:none!important;position:absolute!important;top:calc(100% + 5px)!important;left:10px!important;right:10px!important;width:auto!important;max-width:none!important;max-height:calc(100dvh - 125px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;padding:9px!important;background:#fff!important;border:1px solid #dce4ee!important;border-radius:12px!important;box-shadow:0 14px 35px rgba(12,30,54,.2)!important;z-index:10021!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+ #navLinks.open{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ #navLinks.open>a,#navLinks.open>.nav-more{display:block!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;text-align:left!important;white-space:normal!important;border-radius:8px!important}
+ #navLinks.open .nav-more summary{display:block!important;padding:10px 2px!important;cursor:pointer!important}
+ #navLinks.open .nav-more-menu{position:static!important;display:block!important;width:100%!important;max-height:none!important;overflow:visible!important;transform:none!important;box-shadow:none!important;border:0!important;padding:4px 0 4px 10px!important}
+ #navLinks.open .nav-more-menu a{display:block!important;padding:10px!important;white-space:normal!important}
+}
+@media(min-width:651px){
+ #navLinks{visibility:visible}
+}
+</style>
 </head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
@@ -2864,8 +2889,8 @@ async function renderAdminThread(id,container){
  table.appendChild(tbody);container.innerHTML='';container.appendChild(table);
 }
 
-function toggleMenu(){const links=document.getElementById("navLinks");const btn=document.getElementById("menuToggle");if(!links||!btn)return;const open=!links.classList.contains("open");links.classList.toggle("open",open);links.style.display=open?"flex":"none";btn.setAttribute("aria-expanded",String(open));btn.setAttribute("aria-label",open?"Close menu":"Open menu");btn.innerHTML=open?'<span aria-hidden="true">✕</span><span class="menu-toggle-label">Close</span>':'<span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span>';}
-function closeMenu(){const links=document.getElementById("navLinks");const btn=document.getElementById("menuToggle");const more=document.querySelector(".nav-more");if(links){links.classList.remove("open");if(window.matchMedia("(max-width:650px)").matches){links.style.display="none";}else{links.style.removeProperty("display");}}if(more)more.open=false;if(btn){btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Open menu");btn.innerHTML='<span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span>';}}
+function toggleMenu(){const links=document.getElementById("navLinks");const btn=document.getElementById("menuToggle");if(!links||!btn)return;const open=!links.classList.contains("open");links.classList.toggle("open",open);links.style.removeProperty("display");btn.setAttribute("aria-expanded",String(open));btn.setAttribute("aria-label",open?"Close menu":"Open menu");btn.innerHTML=open?'<span aria-hidden="true">✕</span><span class="menu-toggle-label">Close</span>':'<span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span>';}
+function closeMenu(){const links=document.getElementById("navLinks");const btn=document.getElementById("menuToggle");const more=document.querySelector(".nav-more");if(links){links.classList.remove("open");links.style.removeProperty("display");}if(more)more.open=false;if(btn){btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label","Open menu");btn.innerHTML='<span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span>';}}
 async function showSection(id){
   // Staff Panel is for assigned staff and administrators.
   // Recommended Deals and Affiliate Management are restricted to owner/Admin Support.
