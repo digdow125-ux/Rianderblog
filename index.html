@@ -7789,6 +7789,65 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 
+
+<!-- Phone navigation: keep every main category on one compact, non-wrapping row. -->
+<style id="rianderblog-phone-nav-single-row">
+@media (max-width:650px) {
+  nav[aria-label="Main navigation"] {
+    display:flex!important; flex-direction:row!important; align-items:center!important;
+    justify-content:stretch!important; width:100%!important; padding:5px 3px!important;
+    gap:0!important; overflow:visible!important; min-height:42px!important;
+  }
+  nav[aria-label="Main navigation"] #menuToggle { display:none!important; }
+  nav[aria-label="Main navigation"] #navLinks,
+  nav[aria-label="Main navigation"] #navLinks.open {
+    display:flex!important; position:static!important; inset:auto!important;
+    width:100%!important; max-width:100%!important; max-height:none!important;
+    flex:1 1 100%!important; flex-direction:row!important; flex-wrap:nowrap!important;
+    align-items:center!important; justify-content:space-between!important;
+    gap:1px!important; padding:0!important; margin:0!important;
+    overflow:visible!important; visibility:visible!important; opacity:1!important;
+    pointer-events:auto!important; background:transparent!important; border:0!important;
+    border-radius:0!important; box-shadow:none!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>a,
+  nav[aria-label="Main navigation"] #navLinks>.nav-more {
+    display:block!important; flex:1 1 0!important; min-width:0!important; max-width:none!important;
+    width:auto!important; margin:0!important; padding:0 1px!important;
+    text-align:center!important; white-space:nowrap!important; overflow:visible!important;
+    border-radius:0!important; font-size:clamp(7px,2.05vw,10px)!important;
+    line-height:1.15!important; font-weight:700!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>a {
+    color:#fff!important; text-decoration:none!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more>summary {
+    display:block!important; width:100%!important; padding:7px 0!important;
+    text-align:center!important; white-space:nowrap!important; overflow:visible!important;
+    color:#fff!important; font-size:clamp(7px,2.05vw,10px)!important;
+    line-height:1.15!important; font-weight:700!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more>summary::after {
+    content:"⌄"!important; margin-left:1px!important; color:#f6a16f!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks>.nav-more[open]>summary::after { content:"⌃"!important; }
+  nav[aria-label="Main navigation"] #navLinks .nav-more-menu {
+    position:absolute!important; top:100%!important; left:50%!important; right:auto!important;
+    transform:translateX(-50%)!important; display:flex!important; flex-direction:column!important;
+    width:max-content!important; min-width:150px!important; max-width:calc(100vw - 16px)!important;
+    max-height:65vh!important; overflow-y:auto!important; padding:6px!important;
+    background:#173b63!important; border:1px solid rgba(255,255,255,.18)!important;
+    border-radius:8px!important; box-shadow:0 10px 24px rgba(0,0,0,.22)!important;
+    z-index:10030!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks .nav-more-menu a {
+    display:block!important; width:100%!important; padding:9px 10px!important;
+    color:#fff!important; text-align:left!important; white-space:normal!important;
+    font-size:11px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
