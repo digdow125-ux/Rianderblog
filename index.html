@@ -1793,7 +1793,188 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
  #productList .product-actions{grid-template-columns:1fr!important;gap:4px!important}
  #productList .product-actions button{padding:7px 3px!important;font-size:10px!important}
 }
-</style></head>
+</style>
+<style id="rianderblog-executive-workspaces">
+/* Executive visual system for the owner and staff workspaces */
+:root{
+ --rb-exec-ink:#14243b;--rb-exec-navy:#0b1930;--rb-exec-blue:#18385d;
+ --rb-exec-gold:#d8b568;--rb-exec-muted:#718096;--rb-exec-line:#e4eaf1;
+ --rb-exec-surface:#fff;--rb-exec-canvas:#f3f6fa;
+}
+#adminPanel,#staffPanel{
+ width:min(100%,1540px);max-width:1540px;margin:24px auto;padding:clamp(14px,2.2vw,30px);
+ border:1px solid #e1e7ef;border-radius:22px;background:var(--rb-exec-canvas);
+ box-shadow:0 18px 55px rgba(13,31,54,.09);color:var(--rb-exec-ink);
+}
+#adminPanel .admin-heading,#staffPanel .admin-heading{
+ position:relative;isolation:isolate;overflow:hidden;min-height:150px;
+ padding:clamp(22px,3vw,36px);border:1px solid rgba(216,181,104,.42);
+ border-radius:19px;background:linear-gradient(120deg,#0b1930 0%,#17375c 62%,#244d70 100%);
+ box-shadow:0 14px 32px rgba(11,25,48,.18);
+}
+#adminPanel .admin-heading:after,#staffPanel .admin-heading:after{
+ content:"R";position:absolute;z-index:-1;right:5%;top:-55px;
+ color:rgba(216,181,104,.09);font-size:245px;line-height:1;font-weight:900;
+}
+#adminPanel .admin-heading h2,#staffPanel .admin-heading h2{
+ margin:9px 0 7px;font-size:clamp(25px,3vw,36px);letter-spacing:-.7px;
+}
+#adminPanel .admin-heading p,#staffPanel .admin-heading p{
+ margin:0;color:#d7e1ed;font-size:13px;line-height:1.6;
+}
+#adminPanel .admin-kicker,#staffPanel .admin-kicker{
+ color:#e5c77f;letter-spacing:2.1px;font-size:10px;font-weight:900;
+}
+#adminPanel .admin-heading button,#staffPanel .admin-heading button{
+ padding:12px 17px;border:1px solid rgba(255,255,255,.25);
+ border-radius:10px;background:var(--rb-exec-gold);color:#17263b;
+ box-shadow:0 5px 14px rgba(0,0,0,.13);
+}
+#adminPanel .admin-overview-intro{
+ margin:18px 0 13px;padding:20px 22px;border:1px solid var(--rb-exec-line);
+ border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(15,35,60,.035);
+}
+#adminPanel .admin-overview-intro h3{font-size:19px;color:#173653}
+#adminPanel .admin-overview-intro p{color:#718096;line-height:1.6}
+#adminPanel .admin-stat-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin:17px 0 21px;
+}
+#adminPanel .admin-stat-grid .market-card{
+ position:relative;overflow:hidden;min-height:112px;padding:18px;
+ border:1px solid #e3e9f0;border-left:1px solid #e3e9f0;border-radius:14px;
+ background:linear-gradient(145deg,#fff,#fbfcfe);box-shadow:0 7px 20px rgba(17,42,69,.045);
+}
+#adminPanel .admin-stat-grid .market-card:after{
+ content:"";position:absolute;right:-20px;bottom:-29px;width:76px;height:76px;
+ border:12px solid rgba(216,181,104,.12);border-radius:50%;
+}
+#adminPanel .admin-stat-grid h3{margin:0 0 8px;color:#183b5e;font-size:27px;font-weight:850}
+#adminPanel .admin-stat-grid p{margin:0;color:#738196;font-size:11px;line-height:1.45}
+#adminPanel .admin-navigation{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;
+ justify-content:stretch;overflow:visible;padding:12px;margin:17px 0 20px;
+ border:1px solid #e1e7ef;border-radius:15px;background:#fff;
+ box-shadow:0 6px 18px rgba(15,35,60,.04);
+}
+#adminPanel .admin-navigation>button,#adminPanel .admin-navigation>.admin-nav-dropdown>summary{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;
+ padding:10px 12px;border:1px solid #e0e7ef;border-radius:10px;
+ background:#f7f9fc;color:#29425f;font-size:12px;font-weight:800;
+ white-space:normal;text-align:center;cursor:pointer;
+}
+#adminPanel .admin-navigation>button:hover,#adminPanel .admin-navigation>.admin-nav-dropdown>summary:hover{
+ border-color:#d5b36b;background:#fff9ec;color:#173653;
+}
+#adminPanel .admin-navigation .admin-nav-dropdown{position:relative;min-width:0}
+#adminPanel .admin-navigation .admin-nav-dropdown>summary{list-style:none}
+#adminPanel .admin-navigation .admin-nav-dropdown>summary::-webkit-details-marker{display:none}
+#adminPanel .admin-navigation .admin-nav-submenu{
+ position:absolute;z-index:1005;top:calc(100% + 7px);left:0;min-width:230px;
+ display:flex;flex-direction:column;gap:5px;padding:9px;border:1px solid #dfe6ef;
+ border-radius:12px;background:#fff;box-shadow:0 14px 35px rgba(15,35,60,.16);
+}
+#adminPanel .admin-navigation .admin-nav-submenu button{
+ width:100%;padding:10px 12px;text-align:left;background:#f7f9fc;color:#29425f;
+ border:1px solid #e8edf3;border-radius:8px;font-size:12px;
+}
+#adminPanel .admin-tab{min-width:0;animation:rbWorkspaceIn .2s ease-out}
+#adminPanel .admin-tools,#adminPanel .admin-workspace-panel,#adminPanel .market-card,
+#staffPanel .admin-tools,#staffPanel .admin-workspace-panel{
+ border:1px solid #e2e8f0;border-radius:14px;background:#fff;
+ box-shadow:0 5px 18px rgba(16,39,65,.045);
+}
+#adminPanel .admin-tools,#adminPanel .admin-workspace-panel,#staffPanel .admin-tools{padding:19px;margin:14px 0}
+#adminPanel h3,#staffPanel h3{color:#183653}
+#adminPanel .admin-table-wrap,#adminPanel .table-wrap,#staffPanel .table-wrap{
+ overflow-x:auto;border:1px solid #e3e9f0;border-radius:12px;background:#fff;
+ -webkit-overflow-scrolling:touch;
+}
+#adminPanel table,#staffPanel table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+#adminPanel table th,#staffPanel table th{
+ position:sticky;top:0;padding:13px 12px;background:#142d4b;color:#fff;
+ font-size:10px;letter-spacing:.45px;text-transform:uppercase;
+}
+#adminPanel table td,#staffPanel table td{padding:12px;border-bottom:1px solid #edf0f4;color:#34465c;vertical-align:middle}
+#adminPanel table tr:last-child td,#staffPanel table tr:last-child td{border-bottom:0}
+#adminPanel table tbody tr:hover td,#staffPanel table tbody tr:hover td{background:#fbf8f0}
+#adminPanel input,#adminPanel select,#adminPanel textarea,
+#staffPanel input,#staffPanel select,#staffPanel textarea{
+ border:1px solid #d9e2ec;border-radius:9px;background:#fbfcfe;color:#24384f;
+ padding:11px 12px;font-size:13px;
+}
+#adminPanel input:focus,#adminPanel select:focus,#adminPanel textarea:focus,
+#staffPanel input:focus,#staffPanel select:focus,#staffPanel textarea:focus{
+ outline:none;border-color:#c6a052;box-shadow:0 0 0 3px rgba(216,181,104,.17);
+}
+#adminPanel button,#staffPanel button{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+#adminPanel button:hover,#staffPanel button:hover{box-shadow:0 5px 13px rgba(16,39,65,.10)}
+#adminPanel .primary,#staffPanel .primary{
+ background:linear-gradient(135deg,#173b60,#102744);color:#fff;border:1px solid #294a6d;
+ border-radius:9px;padding:11px 15px;
+}
+#adminPanel .secondary,#staffPanel .secondary{
+ background:#f0f3f7;color:#2e435d;border:1px solid #dfe6ee;border-radius:9px;
+}
+#adminPanel .admin-quick-card{border-radius:15px;min-height:165px;padding:19px}
+#adminPanel .admin-quick-card>span{background:#f7f0df;color:#896a2f}
+#adminPanel .admin-quick-card b{color:#a67d35}
+#staffPanel .staff-tools-accordion{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ padding:17px!important;border:1px solid #e2e8f0!important;border-radius:16px!important;
+ background:#f7f9fc!important;
+}
+#staffPanel .staff-tools-accordion>h3{grid-column:1/-1;margin:2px 4px 0;font-size:16px}
+#staffPanel .staff-tool-group{
+ margin:0!important;padding:16px!important;border:1px solid #e2e8f0!important;
+ border-radius:13px!important;background:#fff!important;
+}
+#staffPanel .staff-tool-group summary{
+ padding:3px 0;color:#183653!important;font-size:13px;font-weight:850;
+}
+#staffPanel .staff-tool-group[open]{border-color:#d5b36b!important;box-shadow:0 7px 18px rgba(16,39,65,.05)}
+#staffPanel #staffOwnerTools{
+ margin-top:17px;padding:18px!important;border:1px solid #e0e7ef!important;
+ border-radius:16px!important;background:#f8fafc!important;
+}
+#staffPanel .admin-subnav{
+ display:flex;flex-wrap:wrap;gap:9px;padding:0 0 14px;margin-bottom:15px;
+ border-bottom:1px solid #e5eaf1;
+}
+#staffPanel .admin-subnav button{background:#173653;color:#fff;border-radius:9px;padding:11px 15px}
+#staffPanel #staffTaskCommandBar{
+ border:1px solid #dfc987!important;border-left:5px solid #c9a34e!important;
+ border-radius:14px!important;background:linear-gradient(110deg,#fffdf7,#fff)!important;
+ box-shadow:0 7px 20px rgba(16,39,65,.05)!important;
+}
+#staffPanel #staffTaskWorkspace{padding:4px 0}
+#staffPanel .staff-task-grid{gap:13px}
+#staffPanel .staff-task-grid .admin-tools{padding:17px;border-radius:13px}
+#staffPanel .staff-task-row{border-bottom:1px solid #edf0f4;padding:13px 0}
+@keyframes rbWorkspaceIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ #adminPanel,#staffPanel{margin:12px auto;padding:12px;border-radius:16px}
+ #adminPanel .admin-heading,#staffPanel .admin-heading{min-height:0;padding:21px;border-radius:15px}
+ #adminPanel .admin-heading:after,#staffPanel .admin-heading:after{right:-12px;top:-20px;font-size:155px}
+ #adminPanel .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #adminPanel .admin-stat-grid .market-card{min-height:98px;padding:13px}
+ #adminPanel .admin-stat-grid h3{font-size:23px}
+ #adminPanel .admin-navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
+ #adminPanel .admin-navigation>button,#adminPanel .admin-navigation>.admin-nav-dropdown>summary{min-height:42px;padding:9px 6px;font-size:11px}
+ #adminPanel .admin-navigation .admin-nav-submenu{position:static;margin-top:6px;min-width:0}
+ #staffPanel .staff-tools-accordion{grid-template-columns:1fr;padding:11px!important}
+ #staffPanel .staff-tools-accordion>h3{grid-column:auto}
+ #staffPanel .admin-heading button{width:auto}
+}
+@media(max-width:420px){
+ #adminPanel .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminPanel .admin-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminPanel .admin-quick-grid{grid-template-columns:1fr}
+ #staffPanel .staff-task-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#adminPanel .admin-tab{animation:none}#adminPanel button,#staffPanel button{transition:none}}
+</style>
+
+</head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
 <header>
