@@ -4504,6 +4504,11 @@ function closeDetails() {
   window.scrollTo({top:0,behavior:"auto"});
 }
 
+let productZoomScale=1;
+function openProductZoom(src){const box=document.getElementById('productImageZoom'),img=document.getElementById('productZoomImage');if(!box||!img)return;img.src=src;productZoomScale=1;img.style.transform='scale(1)';box.classList.add('open');}
+function changeProductZoom(delta){productZoomScale=Math.max(1,Math.min(4,productZoomScale+delta));const img=document.getElementById('productZoomImage');if(img)img.style.transform='scale('+productZoomScale+')';}
+function resetProductZoom(){productZoomScale=1;const img=document.getElementById('productZoomImage');if(img)img.style.transform='scale(1)';}
+function closeProductZoom(){document.getElementById('productImageZoom')?.classList.remove('open');}
 function closeDetailsFromBackdrop(event) {
   if (event.target.id === "productDetails") closeDetails();
 }
@@ -7548,5 +7553,7 @@ async function staffReviewFulfilment(id,action){
  window.addEventListener("load",schedule,{once:true});
 })();</script>
 
+<div id="productImageZoom" class="product-image-zoom" onclick="if(event.target===this)closeProductZoom()"><button type="button" class="zoom-close" onclick="closeProductZoom()">×</button><div class="zoom-controls"><button type="button" onclick="changeProductZoom(-0.25)">−</button><button type="button" onclick="resetProductZoom()">Reset</button><button type="button" onclick="changeProductZoom(0.25)">＋</button></div><img id="productZoomImage" alt="Zoomed product picture"></div>
+<style>.variant-editor{grid-column:1/-1;padding:13px;border:1px solid #dce5ef;border-radius:10px;background:#f7f9fc}.supplier-variant-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;margin:10px 0;background:#fff;border:1px solid #dce5ef;border-radius:9px}.supplier-variant-row label{font-size:12px;font-weight:700;color:#30445d}.supplier-variant-row input{width:100%;margin-top:5px;padding:9px;border:1px solid #d8dee8;border-radius:7px}.variant-current-image img{width:70px;height:70px;object-fit:contain;border:1px solid #e2e8f0;border-radius:7px}.zoomable-product-image{cursor:zoom-in}.product-image-zoom{display:none;position:fixed;inset:0;z-index:100005;background:rgba(4,12,25,.96);align-items:center;justify-content:center;padding:65px 12px 25px;overflow:auto}.product-image-zoom.open{display:flex}.product-image-zoom img{max-width:100%;max-height:78vh;object-fit:contain;transition:transform .15s;transform-origin:center}.zoom-controls{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}.zoom-controls button,.zoom-close{background:#fff;color:#142b49;padding:10px 15px;font-size:18px;border:0;border-radius:8px}.zoom-close{position:fixed;right:14px;top:12px;border-radius:50%;width:42px;height:42px;padding:0}@media(max-width:560px){.supplier-variant-row{grid-template-columns:1fr}}</style>
 </body>
 </html>
