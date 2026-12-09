@@ -6098,7 +6098,14 @@ async function loadSupplierDashboard(){
  const statsBox=document.getElementById('supplierDashboardStats');
  const chartBox=document.getElementById('supplierDashboardChart');
  const customersBox=document.getElementById('supplierDashboardCustomers');
- if(!currentSupplierRecord){if(status)status.textContent='Sign in with an approved supplier account to view this dashboard.';return;}
+ if(!currentSupplierRecord){
+  if(status)status.textContent='Loading your supplier account…';
+  try{await loadSupplierWorkspace();}catch(error){console.warn('Supplier dashboard access check:',error);}
+  if(!currentSupplierRecord){
+   if(status)status.textContent='Your supplier dashboard is available. Complete your supplier application and wait for approval to unlock product, order and earnings management.';
+   return;
+  }
+ }
  if(status)status.textContent='Refreshing your latest sales and customer data…';
  try{
   const supplierId=currentSupplierRecord.id;
@@ -6779,6 +6786,7 @@ async function applyAffiliate(){
 }
 
 if(window.location.hash==='#supplier-application'){showSection('suppliers');supplierNavigateTo('application');}
+else if(window.location.hash==='#supplier-dashboard'){showSection('suppliers');supplierShowMainPage('centre');supplierNavigateTo('dashboard');}
 else if(window.location.hash==='#cart')showSection('cart');
 trackWebsiteVisit();
 loadProducts();
