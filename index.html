@@ -1653,14 +1653,11 @@ nav{position:relative !important;display:flex !important;flex-direction:row !imp
 
 <style id="riander-compact-catalogue-actions">
 .admin-catalogue-actions{min-width:64px;width:64px;text-align:center;vertical-align:middle}
-.admin-row-actions{position:relative;display:inline-block}
-.admin-row-actions>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:#edf2f8;color:#173553;font-size:24px;font-weight:800;user-select:none}
-.admin-row-actions>summary::-webkit-details-marker{display:none}
-.admin-row-actions[open]>summary span{transform:rotate(180deg)}
-.admin-row-actions>summary span{display:inline-block;transition:transform .15s ease}
-.admin-row-actions-menu{position:absolute;z-index:30;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:7px;min-width:142px;padding:10px;background:#fff;border:1px solid #dce4ee;border-radius:12px;box-shadow:0 8px 24px rgba(15,35,60,.18)}
+.admin-row-actions{display:inline-block}
+.admin-row-actions-toggle{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:0;border-radius:12px;background:#edf2f8;color:#173553;font-size:24px;font-weight:800;user-select:none}
+.admin-row-actions-menu[hidden]{display:none!important}
+.admin-row-actions-menu{position:fixed;z-index:2147483000;right:16px;top:80px;display:flex;flex-direction:column;gap:7px;width:170px;max-width:calc(100vw - 32px);max-height:calc(100vh - 100px);overflow-y:auto;padding:10px;background:#fff;border:1px solid #dce4ee;border-radius:12px;box-shadow:0 8px 24px rgba(15,35,60,.24)}
 .admin-row-actions-menu button{width:100%;white-space:normal}
-@media(max-width:700px){.admin-catalogue-actions{min-width:58px;width:58px}.admin-row-actions-menu{position:fixed;right:16px;top:auto;max-width:calc(100vw - 32px)}}
 </style>
 </head>
 <body>
@@ -4223,6 +4220,32 @@ async function loadAdminDashboard() {
   }
       }
 function productReviewBadge(p){const status=p.review_status||'approved';const label=status==='approved'?'APPROVED':status==='rejected'?'REJECTED':'NOT APPROVED · PENDING';const cls=status==='approved'?'review-approved':status==='rejected'?'review-rejected':'review-pending';return '<span class="product-review-badge '+cls+'">'+label+'</span>';}
+function closeAdminRowActions(menu){
+ if(!menu)return;
+ const placeholder=menu._rianderPlaceholder;
+ if(placeholder&&placeholder.parentNode){placeholder.parentNode.insertBefore(menu,placeholder);placeholder.remove();}
+ menu.hidden=true;menu.style.display='none';
+ const toggle=menu._rianderToggle;if(toggle)toggle.setAttribute('aria-expanded','false');
+ menu._rianderPlaceholder=null;menu._rianderToggle=null;
+}
+function toggleAdminRowActions(toggle){
+ const holder=toggle.closest('.admin-row-actions');const menu=holder&&holder.querySelector('.admin-row-actions-menu');if(!menu)return;
+ document.querySelectorAll('.admin-row-actions-menu').forEach(other=>{if(other!==menu&&!other.hidden)closeAdminRowActions(other);});
+ if(!menu.hidden&&menu._rianderToggle===toggle){closeAdminRowActions(menu);return;}
+ const placeholder=document.createComment('riander-actions-menu');
+ menu.parentNode.insertBefore(placeholder,menu);
+ menu._rianderPlaceholder=placeholder;menu._rianderToggle=toggle;
+ document.body.appendChild(menu);
+ menu.hidden=false;menu.style.display='flex';toggle.setAttribute('aria-expanded','true');
+ const rect=toggle.getBoundingClientRect();const height=Math.min(menu.scrollHeight,window.innerHeight-100);
+ menu.style.top=Math.max(12,Math.min(rect.bottom+6,window.innerHeight-height-12))+'px';
+ menu.style.right='16px';
+ menu.addEventListener('click',event=>{if(event.target.closest('button'))closeAdminRowActions(menu);},{once:true});
+}
+document.addEventListener('click',event=>{
+ if(event.target.closest('.admin-row-actions-toggle')||event.target.closest('.admin-row-actions-menu'))return;
+ document.querySelectorAll('.admin-row-actions-menu').forEach(menu=>{if(!menu.hidden)closeAdminRowActions(menu);});
+});
 async function renderAdminProducts(){
  const box=document.getElementById('adminProductList');if(!box)return;
  box.textContent='Loading all marketplace products…';
@@ -4232,7 +4255,7 @@ async function renderAdminProducts(){
   if(error)throw error;
   adminProductsCache=data||[];
   const rows=adminProductsCache;
-  box.innerHTML=rows.length?`<div class="admin-table-wrap"><table class="admin-orders-table" style="min-width:760px"><thead><tr><th>Product</th><th>Price</th><th>Review status</th><th>Visibility</th><th>Stock / Colours</th><th>Added by</th><th>Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.category||'Uncategorised')}</small></td><td>${escapeHTML(p.currency||'USD')} ${Number(p.price||0).toFixed(2)}</td><td>${productReviewBadge(p)}</td><td>${p.is_active?'Visible':'Hidden'}</td><td>${Number(p.stock_quantity||0)} · ${escapeHTML((p.available_colours||[]).join(', ')||'No colours saved')}</td><td>${p.supplier_id?'Supplier':'RIANDERBLOG / Staff'}</td><td class="admin-catalogue-actions"><details class="admin-row-actions"><summary aria-label="Show product actions" title="Show product actions"><span aria-hidden="true">⌄</span></summary><div class="admin-row-actions-menu"><button class="secondary" onclick="editAdminProduct('${escapeHTML(p.id)}')">Edit</button><button class="secondary" onclick="adminSetProductOutOfStock('${escapeHTML(p.id)}')">Out of stock</button><button class="secondary" onclick="adminToggleProductActive('${escapeHTML(p.id)}',${!p.is_active})">${p.is_active?'Deactivate':'Activate'}</button><button class="remove" onclick="deleteAdminProduct('${escapeHTML(p.id)}')">Delete</button></div></details></td></tr>`).join('')}</tbody></table></div>`:'No products available.';
+  box.innerHTML=rows.length?`<div class="admin-table-wrap"><table class="admin-orders-table" style="min-width:760px"><thead><tr><th>Product</th><th>Price</th><th>Review status</th><th>Visibility</th><th>Stock / Colours</th><th>Added by</th><th>Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.category||'Uncategorised')}</small></td><td>${escapeHTML(p.currency||'USD')} ${Number(p.price||0).toFixed(2)}</td><td>${productReviewBadge(p)}</td><td>${p.is_active?'Visible':'Hidden'}</td><td>${Number(p.stock_quantity||0)} · ${escapeHTML((p.available_colours||[]).join(', ')||'No colours saved')}</td><td>${p.supplier_id?'Supplier':'RIANDERBLOG / Staff'}</td><td class="admin-catalogue-actions"><div class="admin-row-actions"><button type="button" class="admin-row-actions-toggle" aria-label="Show product actions" aria-expanded="false" onclick="toggleAdminRowActions(this)">⌄</button><div class="admin-row-actions-menu" hidden><button class="secondary" onclick="editAdminProduct('${escapeHTML(p.id)}')">Edit</button><button class="secondary" onclick="adminSetProductOutOfStock('${escapeHTML(p.id)}')">Out of stock</button><button class="secondary" onclick="adminToggleProductActive('${escapeHTML(p.id)}',${!p.is_active})">${p.is_active?'Deactivate':'Activate'}</button><button class="remove" onclick="deleteAdminProduct('${escapeHTML(p.id)}')">Delete</button></div></div></td></tr>`).join('')}</tbody></table></div>`:'No products available.';
  }catch(e){box.textContent='Could not load products: '+e.message;}
 }
 function adminShowProductSection(section,button){
