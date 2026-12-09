@@ -1828,6 +1828,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
         <a href="./dropshipping-commissions.html">Dropshipping commissions</a>
         <a href="./international-dropshipping-partners.html">International dropshipping partners</a>
         <a href="#affiliates" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
+        <a href="#myAffiliateDashboard" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard();closeMenu();return false">My Affiliate Earnings</a>
         <a href="./advertise.html">Advertise With Us</a>
       </div>
     </details>
@@ -2135,6 +2136,11 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <h3>Join as an affiliate</h3>
     <div class="form-grid"><input id="affiliateApplicantName" placeholder="Your name"><input id="affiliateApplicantEmail" type="email" placeholder="Your email"><input id="affiliatePlatform" placeholder="Website / social media profile"><input id="affiliateProgrammeId" placeholder="Programme ID to apply for"></div>
     <button class="primary" onclick="applyAffiliate()">Apply to programme</button><p id="affiliateApplyMessage" class="small-note"></p>
+  </section>
+  <section id="myAffiliateDashboard" class="panel secondary-page">
+    <h2>RIANDERBLOG Affiliate Dashboard</h2>
+    <p class="small-note">Earn commission when customers purchase products through your personal affiliate link. Commission is recorded after the order is paid and completed.</p>
+    <div id="marketplaceAffiliateDashboardContent" class="listing">Loading your affiliate account…</div>
   </section>
 <section id="messages" class="panel secondary-page">
   <h2>RIANDERBLOG Chat</h2>
@@ -2669,7 +2675,8 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
       <div id="adminAffiliateApplicationList" class="small-note">Not loaded yet.</div>
     </div>
     </div>
-    <p class="small-note">Admin actions require matching Supabase Row Level Security (RLS) policies. The admin ID check in this page only controls visibility; it is not database security.</p>
+    <p class="small-note"><div class="admin-tools" style="margin-top:16px"><h3>RIANDERBLOG Affiliate Commissions</h3><p class="small-note">Review commissions from completed marketplace sales. Approve verified commissions and record payout references after sending payment.</p><button type="button" class="secondary" onclick="loadMarketplaceAffiliateCommissionsAdmin()">Refresh affiliate commissions</button><div id="marketplaceAffiliateAdminCommissions" class="admin-table-wrap">Not loaded yet.</div></div>
+     Admin actions require matching Supabase Row Level Security (RLS) policies. The admin ID check in this page only controls visibility; it is not database security.</p>
     <a href="https://supabase.com/dashboard/project/yymdyxlbdgbrgrykdspx/editor" target="_blank" rel="noopener">Open Supabase database</a>
   </div>
   <div id="adminTab-supportStaff" class="admin-tab" style="display:none">
@@ -4927,7 +4934,8 @@ async function startPayChanguCheckout() {
                     shipping_address: shippingAddress,
                     customer_latitude: customerLatitude,
                     customer_longitude: customerLongitude,
-                    wallet_credit_amount: walletCreditRequested
+                    wallet_credit_amount: walletCreditRequested,
+                    affiliate_code: getPendingMarketplaceAffiliateCode()
                 }
             }
         );
@@ -4981,6 +4989,13 @@ async function startPayChanguCheckout() {
         button.innerHTML = "<span>Continue to secure payment</span><strong>→</strong>";
     }
 }
+function getPendingMarketplaceAffiliateCode(){
+  const params=new URLSearchParams(window.location.search);
+  const incoming=params.get("aff");
+  if(incoming)localStorage.setItem("riander_marketplace_affiliate_code",incoming.toUpperCase().trim());
+  return localStorage.getItem("riander_marketplace_affiliate_code")||"";
+}
+getPendingMarketplaceAffiliateCode();
 function getPendingReferralCode(){
   const params=new URLSearchParams(window.location.search);
   const incoming=params.get('ref');
@@ -7848,6 +7863,21 @@ document.addEventListener('DOMContentLoaded',function(){
 }
 </style>
 
+<script>
+async function loadMarketplaceAffiliateDashboard(){
+ const box=document.getElementById("marketplaceAffiliateDashboardContent");if(!box)return;box.textContent="Loading your affiliate account…";
+ try{const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user){box.innerHTML='<p>Please sign in to view your affiliate dashboard.</p><a class="primary" href="./account.html?mode=signin">Sign in</a>';return;}
+ const [appResult,affResult]=await Promise.all([db.from("affiliate_applications").select("id,status").eq("user_id",user.id).maybeSingle(),db.from("affiliates").select("id,affiliate_code,status").eq("user_id",user.id).maybeSingle()]);if(appResult.error)throw appResult.error;if(affResult.error)throw affResult.error;const app=appResult.data,affiliate=affResult.data;
+ if(!affiliate||affiliate.status!=="active"){const status=app?.status||"not_submitted";box.innerHTML='<div class="listing"><h3>Affiliate application status</h3><p><strong>'+escapeHTML(status.replaceAll("_"," ").toUpperCase())+'</strong></p><p>'+(status==="pending"?"Your application is waiting for RIANDERBLOG review. Your referral link will be available after approval.":status==="rejected"?"Your application was not approved. Please contact RIANDERBLOG support if you need clarification.":"Select Affiliate during registration to apply for the programme.")+'</p></div>';return;}
+ const {data:rows,error}=await db.from("affiliate_commissions").select("id,order_id,amount,currency,status,created_at,payout_reference").eq("affiliate_user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error)throw error;const commissions=rows||[],sum=state=>commissions.filter(x=>state.includes(x.status)).reduce((n,x)=>n+Number(x.amount||0),0);const link=location.origin+location.pathname+"?aff="+encodeURIComponent(affiliate.affiliate_code);const money=n=>"MK "+Math.round(n).toLocaleString("en-MW");
+ box.innerHTML='<div class="market-grid admin-stat-grid"><div class="market-card"><h3>'+money(sum(["pending"]))+'</h3><p>Pending commission</p></div><div class="market-card"><h3>'+money(sum(["approved"]))+'</h3><p>Approved commission</p></div><div class="market-card"><h3>'+money(sum(["paid"]))+'</h3><p>Total paid</p></div><div class="market-card"><h3>'+commissions.length+'</h3><p>Recorded sales</p></div></div><div class="listing"><h3>Your affiliate referral link</h3><p><code>'+escapeHTML(link)+'</code></p><button type="button" class="primary" onclick="copyMarketplaceAffiliateLink()">Copy referral link</button><p class="small-note">Share this link. Your commission is 5% of qualifying product sales and is recorded only after payment and order completion.</p></div><div class="listing"><h3>Commission history</h3>'+(commissions.length?'<div class="admin-table-wrap"><table><thead><tr><th>Order</th><th>Commission</th><th>Status</th><th>Date</th></tr></thead><tbody>'+commissions.map(x=>'<tr><td>'+escapeHTML(String(x.order_id).slice(0,8))+'</td><td>'+escapeHTML(x.currency||"MWK")+' '+Number(x.amount||0).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+escapeHTML(new Date(x.created_at).toLocaleDateString())+'</td></tr>').join("")+'</tbody></table></div>':'<p class="small-note">No qualifying sales have been recorded yet.</p>')+'</div>';
+ }catch(e){console.error("Affiliate dashboard error:",e);box.textContent="Could not load your affiliate dashboard: "+(e.message||e);}
+}
+async function copyMarketplaceAffiliateLink(){try{const {data:{user}}=await db.auth.getUser();if(!user)throw new Error("Please sign in.");const {data,error}=await db.from("affiliates").select("affiliate_code").eq("user_id",user.id).eq("status","active").single();if(error)throw error;const link=location.origin+location.pathname+"?aff="+encodeURIComponent(data.affiliate_code);await navigator.clipboard.writeText(link);alert("Your RIANDERBLOG affiliate link has been copied.");}catch(e){alert(e.message||"Could not copy your affiliate link.");}}
+async function loadMarketplaceAffiliateCommissionsAdmin(){const box=document.getElementById("marketplaceAffiliateAdminCommissions");if(!box)return;try{await adminGuard();box.textContent="Loading commissions…";const {data,error}=await db.from("affiliate_commissions").select("id,affiliate_user_id,order_id,amount,currency,status,payout_reference").order("created_at",{ascending:false}).limit(200);if(error)throw error;if(!data?.length){box.textContent="No affiliate commissions have been generated yet.";return;}box.innerHTML='<table><thead><tr><th>Affiliate</th><th>Order</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+escapeHTML(x.affiliate_user_id.slice(0,8))+'</td><td>'+escapeHTML(x.order_id.slice(0,8))+'</td><td>'+escapeHTML(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+(x.status==="pending"?'<button type="button" onclick="reviewMarketplaceAffiliateCommission(\''+x.id+'\',\'approved\')">Approve</button>':x.status==="approved"?'<button type="button" onclick="markMarketplaceAffiliateCommissionPaid(\''+x.id+'\')">Mark paid</button>':x.status==="paid"?escapeHTML(x.payout_reference||"Paid"):"—")+'</td></tr>').join("")+'</tbody></table>';}catch(e){box.textContent="Could not load affiliate commissions: "+(e.message||e);}}
+async function reviewMarketplaceAffiliateCommission(id,status){try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:status,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not approve commission.");}}
+async function markMarketplaceAffiliateCommissionPaid(id){const reference=prompt("Enter the Airtel Money, TNM Mpamba or bank payout reference:");if(!reference||!reference.trim())return;try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:"paid",payout_reference:reference.trim(),reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","approved");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not record affiliate payout.");}}
+</script>
 </body>
 </html>
 
