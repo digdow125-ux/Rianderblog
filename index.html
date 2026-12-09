@@ -8266,6 +8266,151 @@ if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");
 @media(max-width:700px){.rb-aff-centre-shell{grid-template-columns:1fr;min-height:0}.rb-aff-centre-sidebar{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.rb-aff-centre-brand{grid-column:1/-1;padding:4px 6px 12px;margin-bottom:2px}.rb-aff-side-link{padding:10px 8px;align-items:flex-start}.rb-aff-side-link strong{font-size:11px}.rb-aff-side-link small{font-size:9px}.rb-aff-centre-content{padding:15px 12px}}
 </style>
 
+
+<style id="rianderblog-executive-wallet-table-refresh">
+/* Consistent executive presentation for supplier, affiliate and staff workspaces */
+#supplierWalletArea .listing,
+#supplierWalletArea .admin-tools,
+#myAffiliateDashboard .rb-aff-panel,
+#supplierProductsArea .listing,
+#staffTaskWorkspace .admin-tools{
+  border:1px solid #e1e7ef;border-radius:15px;background:#fff;
+  box-shadow:0 8px 24px rgba(16,33,62,.055);
+}
+#supplierWalletArea h3,#supplierWalletArea h4,
+#supplierProductsArea h3,#staffTaskWorkspace .admin-tools h3{
+  color:#173452;letter-spacing:-.2px;
+}
+#supplierWalletStatus,#supplierOrdersStatus{
+  padding:10px 13px;border:1px solid #e5eaf1;border-radius:9px;
+  background:#f7f9fc;color:#526176;font-size:12px;
+}
+#supplierWalletBalances,#supplierTransactionSummary{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;
+  margin-top:14px;
+}
+#supplierWalletBalances .market-card,
+#supplierTransactionSummary .market-card{
+  min-width:0;padding:19px;border:1px solid #e2e8f0;border-radius:13px;
+  background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%);
+  box-shadow:0 5px 16px rgba(16,33,62,.045);
+}
+#supplierWalletBalances .market-card:first-child{
+  border-color:#d9c18b;background:linear-gradient(135deg,#173452,#245477);color:#fff;
+}
+#supplierWalletBalances .market-card:first-child .small-note,
+#supplierWalletBalances .market-card:first-child h3{color:#fff}
+#supplierWalletBalances .market-card h3,
+#supplierTransactionSummary .market-card h3{
+  margin:8px 0;font-size:clamp(20px,3vw,27px);font-weight:800;
+  overflow-wrap:anywhere;color:#173452;
+}
+#supplierWalletBalances .market-card:first-child h3{color:#fff}
+#supplierWalletArea .admin-tools{padding:18px;margin-top:20px}
+#supplierWalletArea .form-grid{gap:12px}
+#supplierWalletArea input,#supplierWalletArea select{
+  min-width:0;max-width:100%;border:1px solid #d8e0ea;border-radius:9px;
+  background:#fbfcfe;padding:12px;font:inherit;font-size:13px;
+}
+#supplierWalletArea button{border-radius:8px;font-weight:700}
+#supplierTransactionHistory,#supplierWithdrawalHistory,
+#supplierOrdersArea .admin-table-wrap,#supplierFulfilmentArea .admin-table-wrap,
+#staffMyUploadedProducts .admin-table-wrap,#marketplaceAffiliateDashboardContent .admin-table-wrap{
+  width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  border:1px solid #e1e7ef;border-radius:12px;background:#fff;
+}
+#supplierTransactionHistory table,#supplierWithdrawalHistory table,
+#supplierOrdersArea table,#supplierFulfilmentArea table,
+#staffMyUploadedProducts table,#marketplaceAffiliateDashboardContent table,
+#marketplaceAffiliateAdminCommissions table{
+  width:100%;border-collapse:separate;border-spacing:0;background:#fff;
+}
+#supplierTransactionHistory th,#supplierWithdrawalHistory th,
+#supplierOrdersArea th,#supplierFulfilmentArea th,
+#staffMyUploadedProducts th,#marketplaceAffiliateDashboardContent th,
+#marketplaceAffiliateAdminCommissions th{
+  padding:13px 14px;background:#173452;color:#fff;text-align:left;
+  font-size:10px;letter-spacing:.65px;text-transform:uppercase;white-space:nowrap;
+  border:0;
+}
+#supplierTransactionHistory td,#supplierWithdrawalHistory td,
+#supplierOrdersArea td,#supplierFulfilmentArea td,
+#staffMyUploadedProducts td,#marketplaceAffiliateDashboardContent td,
+#marketplaceAffiliateAdminCommissions td{
+  padding:13px 14px;border-bottom:1px solid #edf0f4;
+  color:#34435a;font-size:12px;line-height:1.5;vertical-align:middle;
+}
+#supplierTransactionHistory tbody tr:nth-child(even),
+#supplierWithdrawalHistory tbody tr:nth-child(even),
+#supplierOrdersArea tbody tr:nth-child(even),
+#supplierFulfilmentArea tbody tr:nth-child(even),
+#staffMyUploadedProducts tbody tr:nth-child(even),
+#marketplaceAffiliateDashboardContent tbody tr:nth-child(even){background:#f8fafc}
+#supplierTransactionHistory tbody tr:hover,
+#supplierWithdrawalHistory tbody tr:hover,
+#supplierOrdersArea tbody tr:hover,
+#supplierFulfilmentArea tbody tr:hover,
+#staffMyUploadedProducts tbody tr:hover,
+#marketplaceAffiliateDashboardContent tbody tr:hover{background:#f1f5f9}
+#supplierTransactionHistory td strong,#staffMyUploadedProducts td strong,
+#marketplaceAffiliateDashboardContent td strong{color:#173452}
+#supplierTransactionHistory td small,#supplierWithdrawalHistory td small,
+#supplierOrdersArea td small,#supplierFulfilmentArea td small,
+#staffMyUploadedProducts td small{display:block;margin-top:3px;color:#718096;font-size:10px;overflow-wrap:anywhere}
+#supplierProductList{display:grid;gap:13px;margin-top:14px}
+#supplierProductList .admin-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;
+  padding:17px;border:1px solid #e0e7ef;border-radius:14px;background:#fff;
+  box-shadow:0 5px 17px rgba(16,33,62,.045);
+}
+#supplierProductList .admin-row>div:first-child{min-width:0}
+#supplierProductList .admin-row img{float:left;margin:0 14px 9px 0;border:1px solid #e5eaf1;padding:3px;background:#fff}
+#supplierProductList .admin-row strong{display:block;color:#173452;font-size:15px;line-height:1.4}
+#supplierProductList .admin-row .small-note{margin:5px 0;color:#65758a;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+#supplierProductList .admin-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:310px}
+#supplierProductList .admin-actions button,
+#staffMyUploadedProducts button{border-radius:8px;padding:9px 12px;font-size:11px;font-weight:700}
+#supplierProductList .product-unapproved-notice,
+#supplierProductList .product-approved-notice{display:inline-block;margin-top:7px;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800}
+#supplierProductList .product-unapproved-notice{background:#fff4dd;color:#8a6415}
+#supplierProductList .product-approved-notice{background:#e8f6ee;color:#18734b}
+#staffMyUploadedProducts .admin-orders-table{min-width:760px}
+#staffMyUploadedProducts td:last-child{min-width:190px}
+#staffMyUploadedProducts td:last-child button{margin:2px}
+#staffTaskWorkspace .staff-task-grid{gap:14px}
+#staffTaskWorkspace .staff-task-row{
+  padding:16px;margin:10px 0;border:1px solid #e2e8f0;border-left:4px solid #c5a45b;
+  border-radius:11px;background:#fff;box-shadow:0 4px 14px rgba(16,33,62,.04);
+}
+#staffTaskWorkspace .staff-task-row>strong{display:block;color:#173452;font-size:14px;margin-bottom:7px}
+#staffTaskWorkspace .staff-task-row>small{display:block;color:#64748b;line-height:1.55;margin:5px 0;overflow-wrap:anywhere}
+#staffTaskWorkspace .staff-task-row button{margin:7px 6px 0 0;border-radius:8px}
+#marketplaceAffiliateDashboardContent .rb-aff-table{min-width:680px}
+#marketplaceAffiliateDashboardContent .rb-aff-status{font-weight:800;letter-spacing:.2px}
+#marketplaceAffiliateDashboardContent .rb-aff-panel-heading button{flex:none}
+#supplierWalletArea .small-note,#supplierProductsArea .small-note{line-height:1.55}
+@media(max-width:700px){
+ #supplierWalletArea .listing,#supplierWalletArea .admin-tools{padding:14px!important}
+ #supplierWalletBalances,#supplierTransactionSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #supplierWalletBalances .market-card,#supplierTransactionSummary .market-card{padding:13px}
+ #supplierProductList .admin-row{grid-template-columns:1fr;gap:12px;padding:13px}
+ #supplierProductList .admin-actions{max-width:none;justify-content:flex-start}
+ #supplierProductList .admin-actions button{flex:1 1 135px}
+ #supplierOrdersArea .admin-table-wrap table,
+ #supplierFulfilmentArea .admin-table-wrap table{min-width:850px}
+ #staffMyUploadedProducts .admin-table-wrap,
+ #supplierTransactionHistory,#supplierWithdrawalHistory,
+ #marketplaceAffiliateDashboardContent .admin-table-wrap{margin-left:0;margin-right:0}
+ #staffTaskWorkspace .staff-task-grid{grid-template-columns:1fr}
+ #staffTaskWorkspace .staff-task-row{padding:13px}
+ .rb-aff-topline,.rb-aff-panel-heading{align-items:flex-start;flex-wrap:wrap}
+}
+@media(max-width:390px){
+ #supplierWalletBalances,#supplierTransactionSummary{grid-template-columns:1fr}
+ #supplierWalletArea button{max-width:100%}
+}
+</style>
+
 </body>
 </html>
 
