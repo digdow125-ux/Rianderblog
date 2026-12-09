@@ -3188,8 +3188,11 @@ async function showSection(id){
       if(id==="recommendedDeals"&&!owner&&!adminSupport){
         throw new Error('Recommended Deals are available only to the owner and invited active Admin Support Staff.');
       }
-      if((id==="externalAffiliateManagement"||id==="visitorAnalyticsPanel")&&!owner){
-        throw new Error('This management area is available only to the main RIANDERBLOG owner.');
+      if(id==="externalAffiliateManagement"&&!owner){
+        throw new Error('Affiliate management is available only to the main RIANDERBLOG owner.');
+      }
+      if(id==="visitorAnalyticsPanel"&&!owner&&!adminSupport){
+        throw new Error('Website analytics are available only to the owner and active Admin Support Staff.');
       }
     }catch(error){
       alert(error?.message||'Authorised access is required.');
@@ -3289,7 +3292,7 @@ async function updateAdminVisibility(user) {
  window.rianderAdminSupportMembership=adminSupport;
  const canAdmin=owner||!!adminSupport;
  const teamAccess=owner||!!staff||!!adminSupport;
- const canViewVisitorAnalytics=owner;
+ const canViewVisitorAnalytics=owner||!!adminSupport;
 
  // Navigation controls are permission-gated, but page sections stay hidden until
  // showSection() is explicitly called. This prevents Admin Dashboard and Visitor
@@ -3302,8 +3305,8 @@ async function updateAdminVisibility(user) {
   el.setAttribute('aria-hidden',allowed?'false':'true');
  };
  setNavAccess('adminNavLink',canAdmin);
- setNavAccess('navWebsiteAnalytics',owner);
- setNavAccess('adminWebsiteVisitorsButton',owner);
+ setNavAccess('navWebsiteAnalytics',canViewVisitorAnalytics);
+ setNavAccess('adminWebsiteVisitorsButton',canViewVisitorAnalytics);
  setNavAccess('navAffiliateManagement',owner);
  setNavAccess('navRecommendedDeals',canAdmin);
  setNavAccess('navStaffPanel',teamAccess);
@@ -3320,14 +3323,14 @@ async function updateAdminVisibility(user) {
  const staffTab=document.getElementById('adminSupportStaffTabButton');
  if(staffTab)staffTab.style.display=owner?'':'none';
 
- // Show Audience & website performance to the main owner in Team tools & reports.
- // Ordinary staff do not receive access to private visitor analytics.
+ // Show visitor analytics to the owner and active, invited Admin Support staff only.
+ // Ordinary assigned staff do not receive access to private visitor analytics.
  const visitorLink=document.getElementById('staffViewerAnalyticsLink');
- if(visitorLink)visitorLink.style.display=owner?'inline-block':'none';
+ if(visitorLink)visitorLink.style.display=canViewVisitorAnalytics?'inline-block':'none';
  const visitorNote=document.getElementById('staffViewerAnalyticsNote');
  if(visitorNote){
-  visitorNote.style.display=owner?'block':'none';
-  visitorNote.textContent=owner?'Owner access: open the website visitor reports to review marketplace traffic.':'';
+  visitorNote.style.display=canViewVisitorAnalytics?'block':'none';
+  visitorNote.textContent=canViewVisitorAnalytics?(owner?'Owner access: open the website visitor reports to review marketplace traffic.':'Admin Support access: view website visitor reports and marketplace traffic.') : '';
  }
 
  const status=document.getElementById('adminStatus');
@@ -3453,8 +3456,13 @@ async function loadVisitorAnalytics(){
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
   const viewer=sessionData.session?.user;
-  const allowed=!!viewer&&viewer.id===ADMIN_USER_ID;
-  if(!allowed)throw new Error('You are not authorised to view visitor analytics.');
+  let allowed=!!viewer&&viewer.id===ADMIN_USER_ID;
+  if(viewer&&!allowed){
+   const {data:membership,error:membershipError}=await db.from('admin_support_staff').select('id').eq('user_id',viewer.id).eq('status','active').maybeSingle();
+   if(membershipError)throw membershipError;
+   allowed=!!membership;
+  }
+  if(!allowed)throw new Error('Website analytics are available only to the owner and active Admin Support Staff.');
   const {data,error}=await db.rpc('get_visitor_analytics');
   if(error)throw error;
   const stats=data||{};
