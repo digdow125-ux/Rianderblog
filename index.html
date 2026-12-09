@@ -6596,7 +6596,7 @@ async function saveSupplierProduct(){
       'supplierProductImage',
       'supplierProductImageUrl',
       oldProduct?.product_image_urls,
-      oldProduct?.image_url,
+      oldProduct?.image_url||variants[0]?.image_url,
       user
     );
     const image=images[0];
