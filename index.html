@@ -7901,3 +7901,71 @@ document.addEventListener('DOMContentLoaded',function(){
   };
 })();
 </script>
+
+
+<!-- RIANDERBLOG phone menu: visible Menu button with a clean vertical dropdown. -->
+<style id="rianderblog-phone-menu-visible-final">
+@media (max-width:650px) {
+  nav[aria-label="Main navigation"] {
+    position:relative!important; display:flex!important; flex-direction:row!important;
+    align-items:center!important; justify-content:flex-start!important;
+    min-height:54px!important; padding:7px 12px!important; gap:0!important;
+    overflow:visible!important; background:#173b63!important;
+  }
+  nav[aria-label="Main navigation"] #menuToggle {
+    display:inline-flex!important; flex:0 0 auto!important; align-items:center!important;
+    justify-content:center!important; gap:9px!important; min-width:104px!important;
+    min-height:40px!important; margin:0!important; padding:9px 15px!important;
+    border:1px solid #f8c879!important; border-radius:9px!important;
+    background:#f36b25!important; color:#fff!important; font-size:14px!important;
+    font-weight:800!important; line-height:1!important; box-shadow:0 3px 9px rgba(0,0,0,.18)!important;
+  }
+  nav[aria-label="Main navigation"] #menuToggle span[aria-hidden="true"] {font-size:19px!important;line-height:1!important}
+  nav[aria-label="Main navigation"] #menuToggle .menu-toggle-label {display:inline!important;font-size:13px!important}
+  nav[aria-label="Main navigation"] #navLinks,
+  nav[aria-label="Main navigation"] #navLinks.open {
+    position:absolute!important; top:calc(100% + 6px)!important; left:12px!important;
+    right:auto!important; width:min(340px,calc(100vw - 24px))!important;
+    max-width:calc(100vw - 24px)!important; max-height:calc(100dvh - 110px)!important;
+    overflow-x:hidden!important; overflow-y:auto!important; flex-direction:column!important;
+    flex-wrap:nowrap!important; align-items:stretch!important; justify-content:flex-start!important;
+    gap:2px!important; padding:8px!important; margin:0!important; box-sizing:border-box!important;
+    background:#fff!important; border:1px solid #dce4ef!important; border-radius:12px!important;
+    box-shadow:0 14px 35px rgba(8,25,48,.25)!important; z-index:10050!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks:not(.open) {display:none!important}
+  nav[aria-label="Main navigation"] #navLinks.open {display:flex!important}
+  nav[aria-label="Main navigation"] #navLinks.open>a {
+    display:flex!important; align-items:center!important; width:100%!important;
+    min-height:42px!important; padding:11px 12px!important; color:#26384f!important;
+    text-align:left!important; white-space:normal!important; border-radius:7px!important;
+    font-size:13px!important; box-sizing:border-box!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks.open>.nav-more {
+    display:block!important; width:100%!important; text-align:left!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks.open>.nav-more>summary {
+    display:flex!important; align-items:center!important; justify-content:space-between!important;
+    width:100%!important; min-height:42px!important; padding:11px 12px!important;
+    color:#26384f!important; text-align:left!important; white-space:normal!important;
+    font-size:13px!important; box-sizing:border-box!important; cursor:pointer!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks.open>.nav-more>summary::after {
+    content:"⌄"!important; color:#d95517!important; margin-left:12px!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks.open>.nav-more[open]>summary::after {content:"⌃"!important}
+  nav[aria-label="Main navigation"] #navLinks.open .nav-more-menu {
+    position:static!important; display:flex!important; flex-direction:column!important;
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    max-height:none!important; overflow:visible!important; transform:none!important;
+    margin:3px 0 5px!important; padding:4px 0 4px 10px!important;
+    background:#f3f6fa!important; border:0!important; border-left:2px solid #f36b25!important;
+    border-radius:0 7px 7px 0!important; box-shadow:none!important; box-sizing:border-box!important;
+  }
+  nav[aria-label="Main navigation"] #navLinks.open .nav-more-menu a {
+    display:block!important; width:100%!important; padding:10px 12px!important;
+    color:#26384f!important; text-align:left!important; white-space:normal!important;
+    font-size:12px!important; box-sizing:border-box!important;
+  }
+}
+</style>
