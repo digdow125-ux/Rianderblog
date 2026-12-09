@@ -7969,3 +7969,38 @@ document.addEventListener('DOMContentLoaded',function(){
   }
 }
 </style>
+
+
+<!-- Responsive marketplace product layout: six cards on laptops, balanced grids on tablets and phones. -->
+<style id="rianderblog-responsive-product-grid-final">
+/* Wide laptop and desktop screens */
+@media (min-width:1200px) {
+  #productList.products,.products {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;align-items:stretch!important}
+  #productList .product {min-width:0!important;padding:10px!important;border-radius:13px!important}
+  #productList .product-card-open img,#productList .product-image-placeholder {width:100%!important;height:clamp(125px,13vw,190px)!important;object-fit:contain!important;border-radius:9px!important}
+  #productList .product-card-info {padding:9px 4px 3px!important}
+  #productList .product h3 {font-size:clamp(12px,.9vw,15px)!important;line-height:1.35!important;min-height:2.7em!important}
+  #productList .price {font-size:14px!important}
+  #productList .product-actions {display:grid!important;grid-template-columns:1fr!important;gap:7px!important}
+  #productList .product-actions button {min-height:38px!important;font-size:12px!important}
+}
+/* Standard laptops and landscape tablets */
+@media (min-width:900px) and (max-width:1199px) {
+  #productList.products,.products {display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+  #productList .product-card-open img,#productList .product-image-placeholder {height:clamp(125px,16vw,175px)!important;object-fit:contain!important}
+}
+/* Tablets */
+@media (min-width:651px) and (max-width:899px) {
+  #productList.products,.products {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  #productList .product {min-width:0!important;padding:8px!important}
+  #productList .product-card-open img,#productList .product-image-placeholder {height:clamp(110px,20vw,165px)!important;object-fit:contain!important}
+  #productList .product h3 {font-size:12px!important;line-height:1.3!important}
+}
+/* Normal phones: keep the three-column marketplace layout with readable cards. */
+@media (max-width:650px) {
+  #productList.products,.products {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;width:100%!important}
+  #productList .product {min-width:0!important;padding:6px!important;border-radius:11px!important}
+  #productList .product-card-open img,#productList .product-image-placeholder {height:clamp(90px,27vw,135px)!important;object-fit:contain!important;border-radius:8px!important}
+  #productList .product h3 {font-size:clamp(10px,2.8vw,12px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+}
+</style>
