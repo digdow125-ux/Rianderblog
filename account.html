@@ -95,8 +95,9 @@ input{width:100%;padding:13px;border:1px solid #dce2ea;border-radius:8px;font-si
      <div class="account-type-options" role="radiogroup" aria-label="Choose account type">
       <label class="account-type"><input type="radio" name="accountType" value="customer"><span><strong>Customer</strong><small>Browse products, place orders and track deliveries.</small></span></label>
       <label class="account-type"><input type="radio" name="accountType" value="supplier"><span><strong>Supplier</strong><small>Apply to sell products and manage your sales.</small></span></label>
+      <label class="account-type"><input type="radio" name="accountType" value="affiliate"><span><strong>Affiliate</strong><small>Apply to promote RIANDERBLOG products and earn commission on completed sales.</small></span></label>
      </div>
-     <p class="password-help">Supplier accounts require approval before products can be listed.</p>
+     <p class="password-help">Supplier and Affiliate accounts require approval before their business features are activated.</p>
     </div>
     <label class="terms" id="supplierAgreementRow" style="display:none"><input id="acceptSupplierAgreement" type="checkbox"><span><strong>Supplier Transaction Agreement:</strong> I acknowledge and agree that all transactions conducted through RIANDERBLOG Marketplace will be handled by RIANDERBLOG Marketplace. I agree to follow the marketplace's transaction procedures, policies and rules.</span></label>
     <div class="signup-only" id="usernameField"><label for="username">Username</label><input id="username" type="text" placeholder="Choose a username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Use 3–24 letters, numbers or underscores"></div>
@@ -181,7 +182,7 @@ function setMode(value){
  document.getElementById("password").type="password";
  document.getElementById("confirmPassword").type="password";
  updateSupplierAgreement();
- say(signup?"Choose Customer or Supplier, then register for free.":signin?"Choose your account type, then sign in.":"Enter your new password and confirm it.");
+ say(signup?"Choose Customer, Supplier or Affiliate, then register for free.":signin?"Choose your account type, then sign in.":"Enter your new password and confirm it.");
 }
 function destination(){
  const next=params.get("next")||localStorage.getItem("rianderblog_auth_next")||"home";
@@ -199,7 +200,7 @@ async function submitAuth(){
  if((mode!=="recovery"&&!email)||!password){say(mode==="recovery"?"Enter your new password.":"Enter your email address and password.");return;}
  if(mode==="signup"||mode==="signin"){
   const accountType=document.querySelector('input[name="accountType"]:checked')?.value;
-  if(!accountType){say("Please choose whether you are signing in or registering as a Customer or Supplier.");document.getElementById("accountTypeField").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(!accountType){say("Please choose whether you are signing in or registering as a Customer, Supplier or Affiliate.");document.getElementById("accountTypeField").scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(mode==="signup"&&!/^[A-Za-z0-9_]{3,24}$/.test(username)){say("Choose a username with 3–24 characters using only letters, numbers or underscores.");return;}
   if(mode==="signup"&&password!==confirmPassword){say("Your passwords do not match. Please check them and try again.");document.getElementById("confirmPassword").focus();return;}
   if(accountType==="supplier"&&!document.getElementById("acceptSupplierAgreement").checked){say("Please read and accept the Supplier Transaction Agreement before continuing.");document.getElementById("acceptSupplierAgreement").focus();return;}
@@ -239,8 +240,9 @@ async function submitAuth(){
     return;
    }
    localStorage.removeItem("rianderblog_supplier_consent_pending");
-   localStorage.setItem("rianderblog_auth_next",selectedType==="supplier"?"supplier":"customer");
+   localStorage.setItem("rianderblog_auth_next",selectedType==="supplier"?"supplier":selectedType==="affiliate"?"affiliate":"customer");
    localStorage.setItem("rianderblog_onboarding_pending","1");
+    localStorage.setItem("rianderblog_onboarding_account_type",selectedType);
    if(data.session){say("Your account is ready. Taking you to the welcome steps…",true);location.replace("./welcome.html");return;}
    say("Account created! Check your Inbox for the confirmation email. If you don't see it, check Spam/Junk and Promotions. Open the confirmation link to continue.",true);
    document.getElementById("resendButton").style.display="block";
@@ -250,7 +252,7 @@ async function submitAuth(){
    if(!data.session)throw new Error("Sign-in was not completed. Please try again.");
    const chosenType=document.querySelector('input[name="accountType"]:checked')?.value;
    const actualType=data.user?.user_metadata?.account_type;
-   if(actualType&&chosenType!==actualType){await db.auth.signOut();throw new Error("The selected account type does not match this account. Please choose "+(actualType==="supplier"?"Supplier":"Customer")+".");}
+   if(actualType&&chosenType!==actualType){await db.auth.signOut();const label={supplier:"Supplier",affiliate:"Affiliate",customer:"Customer"}[actualType]||"correct";throw new Error("The selected account type does not match this account. Please choose "+label+".");}
    if(chosenType==="supplier"){
     const acceptedAt=new Date().toISOString();
     const {error:consentError}=await db.auth.updateUser({data:{account_type:"supplier",supplier_transaction_agreement_accepted:true,supplier_transaction_agreement_version:"2026-11-28",supplier_transaction_agreement_accepted_at:acceptedAt}});
@@ -271,11 +273,12 @@ async function submitAuth(){
 async function signInWithGoogle(){
  if(busy)return;
  if(mode==="signup"&&!document.getElementById("acceptTerms").checked){say("Please agree to the Terms and Conditions before continuing with Google.");return;}
- if((mode==="signup"||mode==="signin")&&!document.querySelector('input[name="accountType"]:checked')){say("Please choose Customer or Supplier before continuing with Google.");return;}
+ if((mode==="signup"||mode==="signin")&&!document.querySelector('input[name="accountType"]:checked')){say("Please choose Customer, Supplier or Affiliate before continuing with Google.");return;}
  const googleType=document.querySelector('input[name="accountType"]:checked')?.value;
  if(googleType==="supplier"&&!document.getElementById("acceptSupplierAgreement").checked){say("Please accept the Supplier Transaction Agreement before continuing with Google.");return;}
  if(mode==="signup"){
-  localStorage.setItem("rianderblog_auth_next",googleType==="supplier"?"supplier":"customer");
+  localStorage.setItem("rianderblog_auth_next",googleType==="supplier"?"supplier":googleType==="affiliate"?"affiliate":"customer");
+   localStorage.setItem("rianderblog_onboarding_account_type",googleType);
   localStorage.setItem("rianderblog_onboarding_pending","1");
  }
  if(googleType==="supplier")localStorage.setItem("rianderblog_supplier_consent_pending",new Date().toISOString());
