@@ -1216,6 +1216,8 @@ nav{background:linear-gradient(105deg,#102b4b,#173b63);min-height:58px}
 /* Account menu links: never let navigation layout rules override hidden auth states. */
 #navLinks #navMyAccount[hidden],#navLinks #navCreateAccount[hidden],#navLinks #navSignIn[hidden]{display:none!important;}
 
+.rb-ad-placement{grid-column:1/-1;min-width:0;min-height:90px;margin:2px 0 4px;padding:12px;background:#fff;border:1px dashed #d8dee8;border-radius:9px;text-align:center;overflow:hidden}.rb-ad-label{display:block;color:#8995a5;font-size:9px;font-weight:700;letter-spacing:1.4px}
+
 /* New Arrivals + Most Viewed moving banners */
 .rb-feature-showcase{
   grid-column:1/-1;min-width:0;display:grid;gap:14px;
@@ -4852,6 +4854,9 @@ function rbBuildFeatureShowcase() {
       <div class="rb-feature-heading"><span>POPULAR PICKS</span><strong>Most Viewed Products</strong></div>
       ${rbBuildMovingTrack(mostViewed, "Most viewed products moving right to left")}
     </div>
+    <div class="rb-ad-placement" id="rbAdPlacement475762" aria-label="Advertisement">
+      <span class="rb-ad-label">ADVERTISEMENT</span>
+    </div>
   </section>`;
 }
 
@@ -4902,6 +4907,14 @@ function displayProducts() {
     const firstThree = Array.from(list.children).filter(el => el.classList && el.classList.contains("product"));
     if (firstThree.length >= 3) {
       firstThree[2].insertAdjacentHTML("afterend", rbBuildFeatureShowcase());
+      const adPlacement = list.querySelector("#rbAdPlacement475762");
+      if (adPlacement && !adPlacement.querySelector("script")) {
+        const adScript = document.createElement("script");
+        adScript.async = true;
+        adScript.src = "https://js.wpadmngr.com/static/adManager.js";
+        adScript.setAttribute("data-admpid", "475762");
+        adPlacement.appendChild(adScript);
+      }
     }
   }
 }
