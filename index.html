@@ -3283,67 +3283,76 @@ if(id==="suppliers"&&typeof loadSupplierWorkspace==="function")loadSupplierWorks
 }
 // Make navigation work even if an inline menu link is changed later.
 document.addEventListener("DOMContentLoaded",()=>{const nav=document.getElementById("navLinks");if(nav){nav.querySelectorAll("a[onclick]").forEach(a=>{a.addEventListener("click",e=>{e.preventDefault();});});}});
+let rianderVisibilityRequest=0;
 async function updateAdminVisibility(user) {
- window.currentAdminUser=user||null;
- const owner=!!user&&user.id===ADMIN_USER_ID;
- let staff=null,hasHubTask=false,adminSupport=null;
- if(user&&!owner){
-  const [sr,ar]=await Promise.all([
-   db.from('staff_members').select('id,email,status,permissions').eq('user_id',user.id).maybeSingle(),
-   db.from('admin_support_staff').select('id,email,status').eq('user_id',user.id).eq('status','active').maybeSingle()
-  ]);
-  if(!sr.error&&sr.data?.status==='active')staff=sr.data;
-  if(!ar.error&&ar.data?.status==='active')adminSupport=ar.data;
-  hasHubTask=!!staff&&staff.permissions?.staff_type!=='delivery_assembly';
- }
- window.rianderStaffMembership=staff;
- window.rianderAdminSupportMembership=adminSupport;
- const canAdmin=owner||!!adminSupport;
- const teamAccess=owner||!!staff||!!adminSupport;
- const canViewVisitorAnalytics=owner||!!adminSupport;
+  const request=++rianderVisibilityRequest;
+  window.currentAdminUser=user||null;
 
- // Navigation controls are permission-gated, but page sections stay hidden until
- // showSection() is explicitly called. This prevents Admin Dashboard and Visitor
- // Reports from being appended underneath the storefront Products section.
- const setNavAccess=(id,allowed)=>{
-  const el=document.getElementById(id);
-  if(!el)return;
-  el.hidden=!allowed;
-  el.style.display=allowed?'inline-flex':'none';
-  el.setAttribute('aria-hidden',allowed?'false':'true');
- };
- setNavAccess('adminNavLink',canAdmin);
- setNavAccess('navWebsiteAnalytics',canViewVisitorAnalytics);
- setNavAccess('adminWebsiteVisitorsButton',canViewVisitorAnalytics);
- setNavAccess('navAffiliateManagement',owner);
- setNavAccess('navRecommendedDeals',canAdmin);
- setNavAccess('navStaffPanel',teamAccess);
- const adminPanel=document.getElementById('adminPanel');
- if(adminPanel)adminPanel.style.display='none';
- const visitorPanel=document.getElementById('visitorAnalyticsPanel');
- if(visitorPanel)visitorPanel.style.display='none';
- const externalAffiliate=document.getElementById('externalAffiliateManagement');
- if(externalAffiliate)externalAffiliate.style.display='none';
- const hub=document.getElementById('navPromotionHub');
- if(hub)hub.style.display=teamAccess&&(owner||hasHubTask)?'inline-flex':'none';
- const staffLink=document.getElementById('navStaffPanel');
- if(staffLink)staffLink.style.display=teamAccess?'inline-flex':'none';
- const staffTab=document.getElementById('adminSupportStaffTabButton');
- if(staffTab)staffTab.style.display=owner?'':'none';
+  // Fail closed: remove privileged navigation immediately while roles are checked.
+  const privilegedNavIds=['adminNavLink','navWebsiteAnalytics','adminWebsiteVisitorsButton','navAffiliateManagement','navRecommendedDeals','navStaffPanel'];
+  privilegedNavIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.hidden=true;el.style.display='none';el.setAttribute('aria-hidden','true');}
+  });
+  ['adminPanel','staffPanel','visitorAnalyticsPanel','externalAffiliateManagement'].forEach(id=>{
+    const panel=document.getElementById(id);
+    if(panel)panel.style.display='none';
+  });
+  const visitorLinkPending=document.getElementById('staffViewerAnalyticsLink');
+  if(visitorLinkPending)visitorLinkPending.style.display='none';
+  const visitorNotePending=document.getElementById('staffViewerAnalyticsNote');
+  if(visitorNotePending)visitorNotePending.style.display='none';
 
- // Show visitor analytics to the owner and active, invited Admin Support staff only.
- // Ordinary assigned staff do not receive access to private visitor analytics.
- const visitorLink=document.getElementById('staffViewerAnalyticsLink');
- if(visitorLink)visitorLink.style.display=canViewVisitorAnalytics?'inline-block':'none';
- const visitorNote=document.getElementById('staffViewerAnalyticsNote');
- if(visitorNote){
-  visitorNote.style.display=canViewVisitorAnalytics?'block':'none';
-  visitorNote.textContent=canViewVisitorAnalytics?(owner?'Owner access: open the website visitor reports to review marketplace traffic.':'Admin Support access: view website visitor reports and marketplace traffic.') : '';
- }
+  const owner=!!user&&user.id===ADMIN_USER_ID;
+  let staff=null,hasHubTask=false,adminSupport=null;
+  if(user&&!owner){
+    const [sr,ar]=await Promise.all([
+      db.from('staff_members').select('id,email,status,permissions').eq('user_id',user.id).eq('status','active').maybeSingle(),
+      db.from('admin_support_staff').select('id,email,status').eq('user_id',user.id).eq('status','active').maybeSingle()
+    ]);
+    if(request!==rianderVisibilityRequest)return;
+    if(!sr.error&&sr.data?.status==='active')staff=sr.data;
+    if(!ar.error&&ar.data?.status==='active')adminSupport=ar.data;
+    hasHubTask=!!staff&&staff.permissions?.staff_type!=='delivery_assembly';
+  }
+  if(request!==rianderVisibilityRequest)return;
 
- const status=document.getElementById('adminStatus');
- if(status)status.textContent=owner?'Owner access verified. You control RIANDERBLOG and all administrator assignments.':canAdmin?'Admin Support Staff access verified. You can manage marketplace operations using your own account.':'Administrator access is restricted.';
- if(canAdmin){loadAdminDashboard();loadAdminSupportInbox();loadAdminOrdersTable();}
+  window.rianderStaffMembership=staff;
+  window.rianderAdminSupportMembership=adminSupport;
+  const canAdmin=owner||!!adminSupport;
+  const teamAccess=owner||!!staff||!!adminSupport;
+  const canViewVisitorAnalytics=owner||!!adminSupport;
+
+  const setNavAccess=(id,allowed)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.hidden=!allowed;
+    el.style.display=allowed?'inline-flex':'none';
+    el.setAttribute('aria-hidden',allowed?'false':'true');
+  };
+  setNavAccess('adminNavLink',canAdmin);
+  setNavAccess('navWebsiteAnalytics',canViewVisitorAnalytics);
+  setNavAccess('adminWebsiteVisitorsButton',canViewVisitorAnalytics);
+  setNavAccess('navAffiliateManagement',owner);
+  setNavAccess('navRecommendedDeals',canAdmin);
+  setNavAccess('navStaffPanel',teamAccess);
+
+  const hub=document.getElementById('navPromotionHub');
+  if(hub)hub.style.display=teamAccess&&(owner||hasHubTask)?'inline-flex':'none';
+  const staffTab=document.getElementById('adminSupportStaffTabButton');
+  if(staffTab)staffTab.style.display=owner?'':'none';
+
+  const visitorLink=document.getElementById('staffViewerAnalyticsLink');
+  if(visitorLink)visitorLink.style.display=canViewVisitorAnalytics?'inline-block':'none';
+  const visitorNote=document.getElementById('staffViewerAnalyticsNote');
+  if(visitorNote){
+    visitorNote.style.display=canViewVisitorAnalytics?'block':'none';
+    visitorNote.textContent=canViewVisitorAnalytics?(owner?'Owner access: open the website visitor reports to review marketplace traffic.':'Admin Support access: view website visitor reports and marketplace traffic.'):'';
+  }
+
+  const status=document.getElementById('adminStatus');
+  if(status)status.textContent=owner?'Owner access verified. You control RIANDERBLOG and all administrator assignments.':canAdmin?'Admin Support Staff access verified. You can manage marketplace operations using your own account.':'Administrator access is restricted.';
+  if(canAdmin){loadAdminDashboard();loadAdminSupportInbox();loadAdminOrdersTable();}
 }
 async function loadAdminSupplierLedger(){
  const box=document.getElementById('adminSupplierLedger');if(!box)return;box.textContent='Loading supplier wallet ledger...';
