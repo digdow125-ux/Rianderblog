@@ -6831,10 +6831,11 @@ async function loadCustomerFulfilmentConfirmations(){
   if(fr.error)throw fr.error;if(dr.error)throw dr.error;
   const im=new Map(items.map(x=>[x.id,x])),dm=new Map((dr.data||[]).map(x=>[x.order_item_id,x]));
   const ready=(fr.data||[]).filter(f=>f.status==='delivered_approved');
-  box.innerHTML=ready.length?'<div class="customer-order-card"><h3>Confirm delivered goods</h3>'+ready.map(f=>{
+  box.innerHTML=ready.length?'<div class="customer-order-card"><h3>Confirm delivered goods</h3><p class="small-note">Please upload a clear photo showing the product you received. You do not need to show your face.</p>'+ready.map(f=>{
    const i=im.get(f.order_item_id)||{},d=dm.get(f.order_item_id);
    const issue=d?'<p class="small-note">Your report is '+escapeHTML(d.status.replace(/_/g,' '))+'. Keep the item until RIANDERBLOG completes its review.</p>':'<button class="secondary" onclick="customerReportItemIssue('+f.order_item_id+')">Report wrong / damaged goods</button>';
-   const confirmButton=(!d||d.status==='resolved_supplier')?'<button class="primary" onclick="customerConfirmItemReceived(\''+f.id+'\')">Confirm goods received</button>':'';
+   const photoInput='<label>Photo of the product received</label><input type="file" accept="image/jpeg,image/png,image/webp" id="customerReceiptPhoto-'+f.id+'" style="margin:8px 0">';
+   const confirmButton=(!d||d.status==='resolved_supplier')?photoInput+'<button class="primary" onclick="customerConfirmItemReceived(\\''+f.id+'\\')">Upload photo & confirm receipt</button>':'';
    return '<div class="listing"><strong>'+escapeHTML(i.product_name||'Product')+' × '+Number(i.quantity||1)+'</strong><p>RIANDERBLOG admin has approved this delivery. Confirm only if you received the correct goods.</p>'+issue+confirmButton+'</div>';
   }).join('')+'</div>':'';
  }catch(e){box.textContent='Could not load delivery confirmations: '+e.message;}
@@ -6852,9 +6853,26 @@ async function customerReportItemIssue(orderItemId){
  }catch(e){alert('Could not submit your report: '+e.message);}
 }
 async function customerConfirmItemReceived(id){
- if(!confirm('Confirm that you received these goods? This releases the supplier funds once all their items in this order are confirmed.'))return;
- try{const {error}=await db.rpc('customer_confirm_item_received',{p_fulfilment_id:id});if(error)throw error;alert('Receipt confirmed.');await showCustomerOrderTracking();await loadCustomerFulfilmentConfirmations();}
- catch(e){alert('Could not confirm receipt: '+e.message);}
+ const photo=document.getElementById('customerReceiptPhoto-'+id)?.files?.[0];
+ if(!photo){alert('Please choose a photo showing the product you received.');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(photo.type)){alert('Use a JPG, PNG or WEBP photo.');return;}
+ if(photo.size>5*1024*1024){alert('Photo must be 5 MB or smaller.');return;}
+ if(!confirm('Upload this receipt photo and confirm that you received the product?'))return;
+ let uploadedPath=null;
+ try{
+  const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user)throw new Error('Please sign in again.');
+  const ext=photo.type==='image/jpeg'?'jpg':photo.type==='image/png'?'png':'webp';
+  uploadedPath=user.id+'/customer-receipt-'+id+'-'+Date.now()+'.'+ext;
+  const {error:uploadError}=await db.storage.from('product-images').upload(uploadedPath,photo,{cacheControl:'3600',upsert:false,contentType:photo.type});
+  if(uploadError)throw uploadError;
+  const {error}=await db.rpc('customer_confirm_item_received',{p_fulfilment_id:id,p_receipt_photo_path:uploadedPath});
+  if(error)throw error;
+  alert('Receipt photo uploaded and delivery confirmed. Thank you.');
+  await showCustomerOrderTracking();await loadCustomerFulfilmentConfirmations();
+ }catch(e){
+  if(uploadedPath){try{await db.storage.from('product-images').remove([uploadedPath]);}catch(cleanupError){console.warn('Receipt photo cleanup failed:',cleanupError);}}
+  alert('Could not confirm receipt: '+(e.message||e));
+ }
 }
 
 async function loadSupplierOrders(supplierId){
@@ -8285,7 +8303,28 @@ async function loadMarketplaceAffiliateDashboard(){
   window.marketplaceAffiliateCommissionRows=rows||[];
   window.marketplaceAffiliateCode=affiliate.affiliate_code;
   renderMarketplaceAffiliateDashboard();
+  await loadMarketplaceAffiliateWallet(user.id);
  }catch(e){console.error("Affiliate dashboard error:",e);box.innerHTML='<div class="listing"><strong>Could not load your affiliate dashboard.</strong><p>'+escapeHTML(e.message||String(e))+'</p><button type="button" class="secondary" onclick="loadMarketplaceAffiliateDashboard()">Try again</button></div>';}
+}
+async function loadMarketplaceAffiliateWallet(userId){
+ const summary=document.getElementById('rbAffiliateWalletSummary'),history=document.getElementById('rbAffiliateWalletHistory');
+ if(!summary||!history)return;
+ try{
+  if(!userId){const {data:{user},error}=await db.auth.getUser();if(error)throw error;userId=user?.id;}
+  if(!userId)throw new Error('Please sign in to view your affiliate wallet.');
+  const {data:wallets,error:walletError}=await db.from('wallet_accounts').select('id,currency').eq('owner_id',userId).eq('account_type','affiliate').eq('status','active').order('currency');
+  if(walletError)throw walletError;
+  const ids=(wallets||[]).map(w=>w.id);
+  if(!ids.length){summary.innerHTML='<div class="rb-aff-empty">No affiliate wallet activity yet. Qualifying sales will create your wallet automatically.</div>';history.innerHTML='';return;}
+  const [br,tr]=await Promise.all([
+   db.from('wallet_balances').select('wallet_account_id,currency,available_balance,pending_balance').in('wallet_account_id',ids),
+   db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_reference,description,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(100)
+  ]);
+  if(br.error)throw br.error;if(tr.error)throw tr.error;
+  const balances=br.data||[],transactions=tr.data||[];
+  summary.innerHTML=balances.map(w=>'<div class="market-card"><p class="small-note">'+escapeHTML(w.currency)+' affiliate wallet</p><h3>'+escapeHTML(w.currency)+' '+Number(w.available_balance||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</h3><p class="small-note">Pending commissions: '+escapeHTML(w.currency)+' '+Number(w.pending_balance||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</p></div>').join('')||'<div class="rb-aff-empty">No wallet balance is available yet.</div>';
+  history.innerHTML=transactions.length?'<h4>Wallet transactions</h4><div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+transactions.map(tx=>'<tr><td>'+escapeHTML(tx.created_at?new Date(tx.created_at).toLocaleString():'—')+'</td><td>'+escapeHTML(tx.description||tx.transaction_type||'Wallet activity')+(tx.source_reference?'<small>'+escapeHTML(tx.source_reference)+'</small>':'')+'</td><td><strong>'+(tx.entry_type==='debit'?'−':'+')+escapeHTML(tx.currency)+' '+Number(tx.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td>'+escapeHTML(tx.status||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small-note">No wallet transactions yet.</p>';
+ }catch(e){summary.textContent='Could not load affiliate wallet: '+(e.message||e);history.innerHTML='';}
 }
 function renderMarketplaceAffiliateDashboard(){
  const box=document.getElementById("marketplaceAffiliateDashboardContent");if(!box)return;
@@ -8309,6 +8348,7 @@ function renderMarketplaceAffiliateDashboard(){
  '<article class="rb-aff-kpi"><small>PAID OUT</small><strong>'+money(["paid"])+'</strong><span>Recorded payouts</span></article>'+
  '<article class="rb-aff-kpi"><small>QUALIFYING ORDERS</small><strong>'+orders.size.toLocaleString()+'</strong><span>Unique orders with commissions</span></article>'+
  '<article class="rb-aff-kpi"><small>COMMISSION RECORDS</small><strong>'+active.length.toLocaleString()+'</strong><span>Including repeat purchases</span></article></div>'+
+ '<section class="rb-aff-panel rb-aff-wallet"><div class="rb-aff-panel-heading"><div><h3>Affiliate wallet</h3><p>Pending earnings, available balance and payout history.</p></div><button type="button" class="secondary" onclick="loadMarketplaceAffiliateWallet()">↻ Refresh</button></div><div id="rbAffiliateWalletSummary">Loading wallet balance…</div><div id="rbAffiliateWalletHistory"></div></section>'+
  '<div class="rb-aff-grid">'+
  '<section class="rb-aff-panel"><div class="rb-aff-panel-heading"><div><h3>Commission activity</h3><p>Monthly commission trend · last 6 months</p></div></div><div class="rb-aff-chart">'+monthChart+'</div><p class="rb-aff-footnote">Chart uses commission records created in each month. It is not a click or visitor counter.</p></section>'+
  '<section class="rb-aff-panel"><div class="rb-aff-panel-heading"><div><h3>Your referral link</h3><p>Share it with customers and earn on qualifying purchases.</p></div></div><div class="rb-aff-linkbox"><code id="marketplaceAffiliateReferralLink">'+escapeHTML(link)+'</code></div><div class="rb-aff-actions"><button type="button" class="primary" onclick="copyMarketplaceAffiliateLink()">Copy link</button><button type="button" class="secondary" onclick="shareMarketplaceAffiliateLink()">Share link</button></div><p class="rb-aff-footnote">Your current programme commission is 5% of qualifying supplier product value. A commission is recorded after payment and order approval.</p></section></div>'+
