@@ -2048,6 +2048,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
       <summary>My Account</summary>
       <div class="nav-more-menu">
         <a href="#account" id="navMyAccount" hidden onclick="showSection('account');closeMenu();return false">My Account</a>
+        <a href="#orderTracking" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">My Orders</a>
         <a href="./join.html" onclick="closeMenu()">Join RIANDERBLOG</a>
       </div>
     </details>
@@ -2057,14 +2058,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <a href="#affiliates" id="navAffiliateCentre" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
     <a href="#account" id="navSignIn" hidden onclick="showSection('account');setAccountMode('signin');closeMenu();return false">Sign in</a>
     <a href="#messages" onclick="showSection('messages');closeMenu();return false">My messages</a>
-    <details class="nav-more nav-orders-more">
-      <summary>Orders</summary>
-      <div class="nav-more-menu">
-        <a href="#orderTracking" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">All Orders</a>
-        <a href="#orderTracking" onclick="setCustomerOrderFilter('pending');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Waiting for Payment</a>
-        <a href="#orderTracking" onclick="setCustomerOrderFilter('paid');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Paid Orders</a>
-      </div>
-    </details>
+    <a href="#orderTracking" id="navOrders" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Orders</a>
     <a href="#dashboard" onclick="showSection('dashboard');showDashboard();closeMenu();return false">My dashboard</a>
     <details class="nav-more">
       <summary>Business &amp; Earnings</summary>
@@ -2494,8 +2488,12 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <p id="dashboardStatus">Checking your account...</p>
     <div id="dashboardDetails"></div>
     <div id="referralDashboard" class="market-card" style="margin-top:18px"></div>
+    <div class="market-card" style="margin:18px 0;padding:16px">
+      <h3 style="margin:0 0 6px">📦 My Orders</h3>
+      <p style="margin:0 0 12px">Open your separate order page to view all orders, orders waiting for payment, and paid orders.</p>
+      <button class="primary" type="button" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking()">View my orders</button>
+    </div>
     <button class="primary" onclick="showDashboard()">Refresh Dashboard</button>
-    <p><a href="#orderTracking" onclick="showSection('orderTracking');showCustomerOrderTracking();return false">Track my orders →</a></p>
     <p><a href="#cart">Go to My Shopping Cart</a></p>
   </section>
   <section id="customerRewards" class="panel secondary-page">
