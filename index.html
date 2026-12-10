@@ -2164,6 +2164,15 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
         <input id="checkoutCustomerPhone" type="tel" placeholder="Include your country code" autocomplete="tel" required>
         <label for="checkoutShippingAddress">Delivery address</label>
         <textarea id="checkoutShippingAddress" placeholder="Country, city, area, street and any helpful delivery directions" required></textarea>
+        <label for="checkoutDeliveryMethod">Preferred transport / delivery method</label>
+        <select id="checkoutDeliveryMethod" required>
+          <option value="">Choose how you want to receive your order</option>
+          <option value="Bus">Bus parcel / bus depot</option>
+          <option value="City Speed">City Speed</option>
+          <option value="Post Office">Post Office</option>
+          <option value="Private Courier">Private courier</option>
+          <option value="Other">Other / arrange with me</option>
+        </select>
       </div>
       <div class="paychangu-assurance"><span>🔒</span><div><strong>Your payment details stay protected</strong><small>Card and payment credentials are entered only on PayChangu's secure checkout page. RIANDERBLOG never asks for your PIN or card password.</small></div></div>
       <button id="payChanguButton" class="paychangu-pay-button" type="button" onclick="startPayChanguCheckout()"><span>Continue to secure payment</span><strong>→</strong></button>
@@ -2582,7 +2591,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 <section class="admin-tools"><h3>Supplier &amp; affiliate applications</h3><div id="staffSupplierTasks"></div></section>
 <section class="admin-tools"><h3>Product approvals</h3><div id="staffProductTasks"></div></section>
 <section class="admin-tools"><h3>Order approvals</h3><div id="staffOrderTasks"></div></section>
-<section class="admin-tools"><h3>My assigned team orders — delivery, placement &amp; assembly</h3><p class="small-note">Only RIANDERBLOG team-owned products assigned to you are shown here. Supplier-direct items are excluded.</p><div id="staffTeamOrderTable"></div><div id="staffDeliveryTasks"></div></section>
+<section class="admin-tools"><h3>Staff order approvals &amp; tracking</h3><p class="small-note">Active staff can approve paid orders and update preparation, dispatch and delivery progress. Customers see every update in their tracking history.</p><div id="staffTeamOrderTable"></div><div id="staffDeliveryTasks"></div></section>
 <section class="admin-tools"><h3>Shipment and delivery proof approvals</h3><div id="staffFulfilmentTasks"></div></section>
 <section class="admin-tools"><h3>Other assigned tasks</h3><div id="staffOtherTasks"></div></section>
 </div>
@@ -5144,6 +5153,8 @@ async function startPayChanguCheckout() {
 
     const shippingAddress =
         document.getElementById("checkoutShippingAddress").value.trim();
+    const deliveryMethod =
+        document.getElementById("checkoutDeliveryMethod")?.value || "";
     let walletCreditRequested = 0;
 
     if (!cart.length) {
@@ -5177,9 +5188,9 @@ async function startPayChanguCheckout() {
         return;
     }
 
-    if (!customerName || !customerPhone || !shippingAddress) {
+    if (!customerName || !customerPhone || !shippingAddress || !deliveryMethod) {
         message.textContent =
-            "Please enter your name, phone number and delivery address.";
+            "Please enter your name, phone number, delivery address and preferred transport method.";
         return;
     }
 
@@ -5254,6 +5265,7 @@ async function startPayChanguCheckout() {
                     customer_name: customerName,
                     customer_phone: customerPhone,
                     shipping_address: shippingAddress,
+                    delivery_method: deliveryMethod,
                     customer_latitude: customerLatitude,
                     customer_longitude: customerLongitude,
                     wallet_credit_amount: walletCreditRequested,
@@ -5560,7 +5572,7 @@ async function showCustomerOrderTracking(){
     if(error)throw error;
     const user=data.session?.user;
     if(!user){status.textContent="Please sign in to track your orders.";box.innerHTML='<button class="primary" onclick="showSection(\'account\')">Sign in / Create account</button>';return;}
-    const {data:orders,error:ordersError}=await db.from("orders").select("id,order_number,total_amount,currency,payment_status,order_status,shipping_address,created_at,updated_at").eq("user_id",user.id).neq("order_status","expired").order("created_at",{ascending:false});
+    const {data:orders,error:ordersError}=await db.from("orders").select("id,order_number,total_amount,currency,payment_status,order_status,shipping_address,delivery_method,created_at,updated_at").eq("user_id",user.id).neq("order_status","expired").order("created_at",{ascending:false});
     if(ordersError)throw ordersError;
     if(orders?.length){
       const orderIds=orders.map(order=>order.id);
@@ -7797,25 +7809,27 @@ async function staffAddMarketplaceProduct(){
 }
 async function loadStaffTeamOrders(userId){
  const box=document.getElementById('staffTeamOrderTable');if(!box)return;
- box.textContent='Loading your assigned customer orders…';
- const r=await db.from('orders').select('id,order_number,customer_name,customer_phone,customer_email,shipping_address,currency,total_amount,order_status,created_at').eq('delivery_assigned_to',userId).in('order_status',['approved','processing','shipped']).order('created_at',{ascending:false}).limit(100);
- if(r.error){box.textContent='Could not load assigned orders: '+r.error.message;return;}
- if(!r.data?.length){box.innerHTML='<p class="small-note">No active customer orders have been assigned to you yet.</p>';return;}
+ box.textContent='Loading customer orders for staff…';
+ const r=await db.from('orders').select('id,order_number,customer_name,customer_phone,customer_email,shipping_address,delivery_method,currency,total_amount,payment_status,order_status,created_at').eq('payment_status','paid').in('order_status',['awaiting_admin_approval','approved','processing','shipped']).order('created_at',{ascending:false}).limit(150);
+ if(r.error){box.textContent='Could not load customer orders: '+r.error.message;return;}
+ if(!r.data?.length){box.innerHTML='<p class="small-note">No paid customer orders are waiting for staff action.</p>';return;}
  const ids=r.data.map(o=>o.id);
- const ir=await db.from('order_items').select('id,order_id,product_name,quantity,unit_price,selected_colour').in('order_id',ids).is('supplier_id',null).order('id',{ascending:true});
- if(ir.error){box.textContent='Could not load team product details: '+ir.error.message;return;}
- const teamItems=ir.data||[];
- const rows=[];
- for(const o of r.data){
-  const items=teamItems.filter(i=>i.order_id===o.id);
-  if(!items.length)continue;
-  for(const item of items){
-   const qty=Number(item.quantity||1),unit=Number(item.unit_price||0),line=qty*unit;
-   rows.push('<tr><td><strong>'+escapeHTML(o.order_number||o.id)+'</strong><small>'+escapeHTML(o.order_status||'')+'</small></td><td>'+escapeHTML(o.customer_name||'Customer')+'<small>'+escapeHTML(o.customer_email||'')+'</small></td><td>'+escapeHTML(o.customer_phone||'Not provided')+'</td><td>'+escapeHTML(item.product_name||'Product')+(item.selected_colour?'<small>Colour: '+escapeHTML(item.selected_colour)+'</small>':'')+'</td><td>'+qty+'</td><td>'+escapeHTML(o.currency||'')+' '+line.toFixed(2)+'<small>Unit: '+unit.toFixed(2)+'</small></td><td>'+escapeHTML(o.currency||'')+' '+items.reduce((sum,x)=>sum+Number(x.unit_price||0)*Number(x.quantity||1),0).toFixed(2)+'</td><td>'+escapeHTML(o.shipping_address||'Address not provided')+'</td><td><input id="deliveryQueueCarrier-'+o.id+'" placeholder="Courier / carrier"><input id="deliveryQueueTracking-'+o.id+'" placeholder="Tracking / delivery reference"><input id="deliveryQueueNote-'+o.id+'" placeholder="Placement / assembly note"><button class="secondary" type="button" onclick="staffUpdateDelivery(\''+o.id+'\',\'shipped\',\'queue\')">Mark dispatched</button><button class="primary" type="button" onclick="staffUpdateDelivery(\''+o.id+'\',\'completed\',\'queue\')">Mark delivered / assembled</button></td></tr>');
-  }
- }
- if(!rows.length){box.innerHTML='<p class="small-note">No RIANDERBLOG team-owned products are in your assigned orders. Supplier-direct products are intentionally hidden.</p>';return;}
- box.innerHTML='<div style="overflow-x:auto"><table class="admin-orders-table" style="min-width:1250px"><thead><tr><th>Order</th><th>Customer name</th><th>Phone</th><th>Team product</th><th>Quantity</th><th>Item amount</th><th>Team products total</th><th>Delivery destination</th><th>Delivery / placement / assembly update</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+ const ir=await db.from('order_items').select('id,order_id,product_name,quantity,selected_colour').in('order_id',ids).order('id',{ascending:true});
+ if(ir.error){box.textContent='Could not load order items: '+ir.error.message;return;}
+ const items=ir.data||[];
+ const rows=r.data.map(o=>{
+  const orderItems=items.filter(i=>i.order_id===o.id);
+  const products=orderItems.map(i=>escapeHTML(i.product_name||'Product')+' × '+Number(i.quantity||1)+(i.selected_colour?' ('+escapeHTML(i.selected_colour)+')':'')).join('<br>');
+  const opts=[['processing','Approve / processing'],['shipped','Shipped / dispatched'],['delivered','Delivered'],['cancelled','Cancel order']];
+  return '<tr><td><strong>'+escapeHTML(o.order_number||o.id)+'</strong><small>'+escapeHTML(o.order_status||'')+'</small></td>'+
+   '<td>'+escapeHTML(o.customer_name||'Customer')+'<small>'+escapeHTML(o.customer_email||'')+'</small><small>'+escapeHTML(o.customer_phone||'No phone')+'</small></td>'+
+   '<td>'+products+'</td><td>'+escapeHTML(o.shipping_address||'Address not provided')+'<small>Transport: '+escapeHTML(o.delivery_method||'Not selected')+'</small></td>'+
+   '<td><strong>'+escapeHTML(o.currency||'')+' '+Number(o.total_amount||0).toLocaleString()+'</strong><small>Payment: '+escapeHTML(o.payment_status||'')+'</small></td>'+
+   '<td><select id="deliveryQueueStatus-'+o.id+'" aria-label="Update order status">'+opts.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select>'+
+   '<input id="deliveryQueueCarrier-'+o.id+'" placeholder="Bus / courier / carrier"><input id="deliveryQueueTracking-'+o.id+'" placeholder="Parcel / tracking number"><input id="deliveryQueueNote-'+o.id+'" placeholder="Message to customer">'+
+   '<button class="primary" type="button" onclick="staffUpdateDelivery(\''+o.id+'\',document.getElementById(\'deliveryQueueStatus-'+o.id+'\').value,\'queue\')">Save update</button></td></tr>';
+ }).join('');
+ box.innerHTML='<div style="overflow-x:auto"><table class="admin-orders-table" style="min-width:1250px"><thead><tr><th>Order</th><th>Customer</th><th>Products</th><th>Delivery destination</th><th>Amount / payment</th><th>Approve / update tracking</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function loadStaffTaskCommandBar(user, member){
  const bar=document.getElementById('staffTaskCommandBar'),workspace=document.getElementById('staffTaskWorkspace');
@@ -7916,7 +7930,7 @@ async function loadStaffTasks(p){
  }
  const addTask=tasks.some(t=>t.task_type==='add_product');
  const canAddProducts=!deliveryOnly;
- if(deliveryOnly)await loadStaffTeamOrders(user.id);
+ await loadStaffTeamOrders(user.id);
  const generalAccess=!deliveryOnly;
  document.getElementById('staffProductAction').style.display=canAddProducts?'block':'none';
  document.getElementById('staffProductCreatePanel').style.display='none';
@@ -7987,11 +8001,13 @@ async function staffReviewOrder(id,status){const box=document.getElementById('st
 async function staffReviewAffiliate(id,status){const box=document.getElementById('staffPanelStatus');box.textContent='Saving affiliate application review…';const r=await db.rpc('staff_review_affiliate_application',{p_application_id:id,p_status:status});if(r.error){box.textContent='Could not review affiliate application: '+r.error.message;return;}box.textContent='Affiliate application '+status+'.';await loadStaffPanel();}
 async function staffUpdateDelivery(id,status,scope='task'){
  const prefix=scope==='queue'?'deliveryQueue':'deliveryTask';
- const carrier=document.getElementById(prefix+'Carrier-'+id)?.value.trim()||'',tracking=document.getElementById(prefix+'Tracking-'+id)?.value.trim()||'',note=document.getElementById(prefix+'Note-'+id)?.value.trim()||'';
- const box=document.getElementById('staffPanelStatus');box.textContent='Saving delivery update…';
+ const carrier=document.getElementById(prefix+'Carrier-'+id)?.value.trim()||'';
+ const tracking=document.getElementById(prefix+'Tracking-'+id)?.value.trim()||'';
+ const note=document.getElementById(prefix+'Note-'+id)?.value.trim()||'';
+ const box=document.getElementById('staffPanelStatus');box.textContent='Saving order tracking update…';
  const r=await db.rpc('staff_add_order_tracking_update',{p_order_id:id,p_status:status,p_note:note,p_carrier:carrier,p_tracking_number:tracking});
- if(r.error){box.textContent='Could not update delivery: '+r.error.message;return;}
- box.textContent=status==='completed'?'Delivery / assembly marked complete.':'Order marked collected / shipped.';
+ if(r.error){box.textContent='Could not update order: '+r.error.message;return;}
+ box.textContent=status==='processing'?'Order approved and moved to processing.':status==='delivered'?'Order marked delivered.':status==='cancelled'?'Order cancelled.':'Order marked shipped / dispatched.';
  await loadStaffPanel();
 }
 
