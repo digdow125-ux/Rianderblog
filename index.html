@@ -2088,6 +2088,9 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 
 
 <style id="rianderblog-executive-customer-experience">
+.checkout-delivery-hint{display:block;margin:-5px 0 12px;color:#64748b;font-size:12px;line-height:1.55}
+#checkoutDeliveryInstructions{min-height:104px;resize:vertical}
+
 /* Executive customer dashboard and calm, premium checkout experience */
 #dashboard.rb-customer-dashboard{
   max-width:1160px;margin:24px auto;padding:clamp(14px,2.5vw,28px);
@@ -2338,12 +2341,17 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
         <label for="checkoutDeliveryMethod">Preferred transport / delivery method</label>
         <select id="checkoutDeliveryMethod" required>
           <option value="">Choose how you want to receive your order</option>
-          <option value="Bus">Bus parcel / bus depot</option>
-          <option value="City Speed">City Speed</option>
+          <option value="Bus parcel">Bus parcel / bus depot</option>
+          <option value="CTS Courier">CTS Courier</option>
+          <option value="City Speed Courier">City Speed Courier</option>
           <option value="Post Office">Post Office</option>
-          <option value="Private Courier">Private courier</option>
-          <option value="Other">Other / arrange with me</option>
+          <option value="Private courier">Private courier</option>
+          <option value="Other">Other</option>
+          <option value="Arranged with me">Arranged with me</option>
         </select>
+        <label for="checkoutDeliveryInstructions">Delivery method details and instructions</label>
+        <textarea id="checkoutDeliveryInstructions" placeholder="Tell us exactly where and how to deliver: bus company and depot, courier branch, post office, town, pickup point, recipient name, or any other instructions." required></textarea>
+        <small class="checkout-delivery-hint">Please specify the exact depot, branch, pickup point or delivery arrangement so our team knows where to send your order.</small>
       </div>
       <div class="paychangu-assurance"><span>🔒</span><div><strong>Your payment details stay protected</strong><small>Card and payment credentials are entered only on PayChangu's secure checkout page. RIANDERBLOG never asks for your PIN or card password.</small></div></div>
       <button id="payChanguButton" class="paychangu-pay-button" type="button" onclick="startPayChanguCheckout()"><span>Continue to secure payment</span><strong>→</strong></button>
@@ -5355,6 +5363,8 @@ async function startPayChanguCheckout() {
         document.getElementById("checkoutShippingAddress").value.trim();
     const deliveryMethod =
         document.getElementById("checkoutDeliveryMethod")?.value || "";
+    const deliveryInstructions =
+        document.getElementById("checkoutDeliveryInstructions")?.value.trim() || "";
     let walletCreditRequested = 0;
 
     if (!cart.length) {
@@ -5388,9 +5398,9 @@ async function startPayChanguCheckout() {
         return;
     }
 
-    if (!customerName || !customerPhone || !shippingAddress || !deliveryMethod) {
+    if (!customerName || !customerPhone || !shippingAddress || !deliveryMethod || !deliveryInstructions) {
         message.textContent =
-            "Please enter your name, phone number, delivery address and preferred transport method.";
+            "Please enter your name, phone number, delivery address, preferred transport method and exact delivery instructions.";
         return;
     }
 
@@ -5505,7 +5515,7 @@ async function startPayChanguCheckout() {
                     items: items,
                     customer_name: customerName,
                     customer_phone: customerPhone,
-                    shipping_address: shippingAddress,
+                    shipping_address: shippingAddress + "\nDelivery instructions: " + deliveryInstructions,
                     delivery_method: deliveryMethod,
                     customer_latitude: customerLatitude,
                     customer_longitude: customerLongitude,
