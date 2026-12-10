@@ -3897,12 +3897,12 @@ async function loadAdminOrdersTable() {
     box.innerHTML = `
       <div class="admin-orders-table-scroll">
         <table class="admin-orders-table">
-          <thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Payment</th><th>Order status</th><th>Confirmed by</th><th>Delivery / assembly assigned to</th><th>Date</th><th>Manage / tracking</th></tr></thead>
+          <thead><tr><th>Order</th><th>Customer / phone</th><th>Amount</th><th>Payment</th><th>Order status</th><th>Confirmed by</th><th>Delivery / assembly assigned to</th><th>Date</th><th>Manage / tracking</th></tr></thead>
           <tbody>
             ${data.map(order => `
               <tr>
                 <td><strong>${escapeHTML(order.order_number||order.id)}</strong><small>${escapeHTML((adminItemsByOrder[order.id]||[]).map(item=>orderItemDisplayName(item.product_name)+' × '+Number(item.quantity||1)).join(', ')||'Item details unavailable')}</small><small>${escapeHTML(order.currency||'')}</small></td>
-                <td><strong>${escapeHTML(order.customer_name||'Customer')}</strong><small>${escapeHTML(order.customer_email||'')}</small></td>
+                <td><strong>${escapeHTML(order.customer_name||'Customer')}</strong><small>${escapeHTML(order.customer_email||'')}</small><small>Phone: ${order.customer_phone?'<a href="tel:'+escapeHTML(String(order.customer_phone).replace(/[^+0-9]/g,''))+'" style="font-weight:800;color:#176b45;text-decoration:underline">'+escapeHTML(order.customer_phone)+'</a>':'Not provided'}</small></td>
                 <td class="admin-order-amount">${escapeHTML(order.currency||'')} ${escapeHTML(Number(order.total_amount||0).toFixed(2))}</td>
                 <td><span class="admin-order-pill">${escapeHTML(order.payment_status||'unknown')}</span></td>
                 <td><span class="customer-order-status">${escapeHTML(orderStatusLabel(order.order_status))}</span></td>
@@ -7975,7 +7975,7 @@ async function loadStaffTeamOrders(userId){
   const products=orderItems.map(i=>escapeHTML(i.product_name||'Product')+' × '+Number(i.quantity||1)+(i.selected_colour?' ('+escapeHTML(i.selected_colour)+')':'')).join('<br>');
   const opts=[['processing','Approve / processing'],['shipped','Shipped / dispatched'],['delivered','Delivered'],['cancelled','Cancel order']];
   return '<tr><td><strong>'+escapeHTML(o.order_number||o.id)+'</strong><small>'+escapeHTML(o.order_status||'')+'</small></td>'+
-   '<td>'+escapeHTML(o.customer_name||'Customer')+'<small>'+escapeHTML(o.customer_email||'')+'</small><small>'+escapeHTML(o.customer_phone||'No phone')+'</small></td>'+
+   '<td>'+escapeHTML(o.customer_name||'Customer')+'<small>'+escapeHTML(o.customer_email||'')+'</small><small>Phone: '+(o.customer_phone?'<a href="tel:'+escapeHTML(String(o.customer_phone).replace(/[^+0-9]/g,''))+'" style="font-weight:800;color:#176b45;text-decoration:underline">'+escapeHTML(o.customer_phone)+'</a>':'Not provided')+'</small></td>'+
    '<td>'+products+'</td><td>'+escapeHTML(o.shipping_address||'Address not provided')+'<small>Transport: '+escapeHTML(o.delivery_method||'Not selected')+'</small></td>'+
    '<td><strong>'+escapeHTML(o.currency||'')+' '+Number(o.total_amount||0).toLocaleString()+'</strong><small>Payment: '+escapeHTML(o.payment_status||'')+'</small></td>'+
    '<td><select id="deliveryQueueStatus-'+o.id+'" aria-label="Update order status">'+opts.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select>'+
@@ -8125,7 +8125,7 @@ async function loadStaffTasks(p){
      const itemResult=await db.from('order_items').select('product_name,quantity').eq('order_id',o.id);
      if(itemResult.error)throw itemResult.error;
      const itemSummary=(itemResult.data||[]).map(item=>orderItemDisplayName(item.product_name)+' × '+Number(item.quantity||1)).join(', ')||'Item details unavailable';
-     html+='<small><b>Order / tracking code:</b> '+escapeHTML(o.order_number||o.id)+' · <b>Item(s):</b> '+escapeHTML(itemSummary)+' · <b>Customer:</b> '+escapeHTML(o.customer_name||'Customer')+' · <b>Total:</b> '+escapeHTML(o.currency||'')+' '+Number(o.total_amount||0).toFixed(2)+' · <b>Status:</b> '+escapeHTML(o.order_status)+'</small>';
+     html+='<small><b>Order / tracking code:</b> '+escapeHTML(o.order_number||o.id)+' · <b>Item(s):</b> '+escapeHTML(itemSummary)+' · <b>Customer:</b> '+escapeHTML(o.customer_name||'Customer')+' · <b>Phone:</b> '+(o.customer_phone?'<a href="tel:'+escapeHTML(String(o.customer_phone).replace(/[^+0-9]/g,''))+'">'+escapeHTML(o.customer_phone)+'</a>':'Not provided')+' · <b>Total:</b> '+escapeHTML(o.currency||'')+' '+Number(o.total_amount||0).toFixed(2)+' · <b>Status:</b> '+escapeHTML(o.order_status)+'</small>';
      if(t.task_type==='order_approval')html+='<button class="primary" onclick="staffReviewOrder(\''+o.id+'\',\'approved\')">Approve order</button><button class="secondary" onclick="staffReviewOrder(\''+o.id+'\',\'rejected\')">Reject order</button>';
      else html+='<small><b>Phone:</b> '+escapeHTML(o.customer_phone||'Not provided')+' · <b>Address:</b> '+escapeHTML(o.shipping_address||'Not provided')+'</small><label>Carrier / delivery team<input id="deliveryTaskCarrier-'+o.id+'" type="text" placeholder="Optional"></label><label>Tracking number<input id="deliveryTaskTracking-'+o.id+'" type="text" placeholder="Optional"></label><label>Delivery / assembly note<textarea id="deliveryTaskNote-'+o.id+'" rows="2" placeholder="Add an update"></textarea></label><button class="primary" onclick="staffUpdateDelivery(\''+o.id+'\',\'shipped\',\'task\')">Mark collected / shipped</button><button class="secondary" onclick="staffUpdateDelivery(\''+o.id+'\',\'completed\',\'task\')">Mark delivered / assembled</button>';
     }else html+='<small>Assigned order is unavailable or already handled.</small>';
