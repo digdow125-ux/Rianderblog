@@ -7948,7 +7948,7 @@ async function loadStaffTasks(p){
   if(viewerLink)viewerLink.style.display=canViewTeamAnalytics?'inline-block':'none';
   if(viewerNote){viewerNote.style.display=canViewTeamAnalytics?'block':'none';viewerNote.textContent=owner?'Owner access: open the website visitor reports to review marketplace traffic.':window.rianderAdminSupportMembership?'Admin Support Staff access: view website visitor reports and marketplace traffic.':'Support Staff access: view website visitor reports and marketplace traffic.';}
  const panels={supplier:'staffSupplierTasks',product:'staffProductTasks',order:'staffOrderTasks',delivery:'staffDeliveryTasks',fulfilment:'staffFulfilmentTasks',other:'staffOtherTasks'};
- for(const [key,id] of Object.entries(panels)){const el=document.getElementById(id)?.closest('section');if(el)el.style.display=deliveryOnly?(key==='delivery'?'block':'none'):(key==='delivery'?'none':'block');}
+ for(const [key,id] of Object.entries(panels)){const el=document.getElementById(id)?.closest('section');if(el)el.style.display=deliveryOnly?(key==='delivery'?'block':'none'):'block';}
  const socialPanel=document.getElementById('staffSocialNote')?.closest('details');if(socialPanel)socialPanel.style.display=generalAccess?'block':'none';
  const sections={supplier:[],product:[],order:[],delivery:[],fulfilment:[],other:[]};
  for(const t of tasks){
