@@ -5541,6 +5541,7 @@ function renderCustomerOrderTracking(order,updates){
           <span>${rank>=index?'✓':index+1}</span><small>${label}</small>
         </div>`).join('')}</div>`}
       <div class="customer-track-history"><h4>Tracking updates</h4>${timeline}</div>
+      ${status==='delivered'?'<div class="customer-receipt-confirm" style="margin-top:14px;padding:14px;border:1px solid #d7e5dc;border-radius:12px;background:#f6fbf7"><strong>Have you received all the products in this order?</strong><p class="small-note">Please confirm only after you have physically received and checked your products. A photo is optional.</p><button class="primary" type="button" onclick="customerConfirmOrderReceived(\''+order.id+'\')">Confirm Received</button></div>':status==='completed'?'<p class="small-note">You confirmed that you received this order. Thank you!</p>':''}
       ${order.shipping_address?'<p class="customer-order-address"><strong>Delivery address:</strong> '+escapeHTML(order.shipping_address)+'</p>':''}
       ${order.delivery_method?'<p class="customer-order-address"><strong>Preferred transport:</strong> '+escapeHTML(order.delivery_method)+'</p>':''}
     </article>`;
@@ -5563,6 +5564,21 @@ async function showDashboard() {
     await loadReferralDashboard(user);
   }catch(error){status.textContent="Could not load your account.";details.textContent=error.message;}
 }
+async function customerConfirmOrderReceived(orderId){
+  if(!confirm('Confirm that you have received all products in this order? Please continue only if you physically received them.'))return;
+  try{
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError)throw userError;
+    if(!user)throw new Error('Please sign in again.');
+    const {error}=await db.rpc('customer_confirm_order_received',{p_order_id:orderId});
+    if(error)throw error;
+    alert('Thank you. Receipt confirmed successfully.');
+    await showCustomerOrderTracking();
+  }catch(e){
+    alert('Could not confirm receipt: '+(e.message||e));
+  }
+}
+
 async function showCustomerOrderTracking(){
   const status=document.getElementById("orderTrackingStatus");
   const box=document.getElementById("customerOrderTrackingList");
