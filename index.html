@@ -2086,6 +2086,112 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 }
 </style>
 
+
+<style id="rianderblog-executive-customer-experience">
+/* Executive customer dashboard and calm, premium checkout experience */
+#dashboard.rb-customer-dashboard{
+  max-width:1160px;margin:24px auto;padding:clamp(14px,2.5vw,28px);
+  border:1px solid #e5e9ef;border-radius:22px;background:#f7f8fa;
+  box-shadow:0 18px 55px rgba(12,29,53,.07);overflow:hidden;
+}
+.rb-customer-hero{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;
+  gap:24px;min-height:230px;padding:clamp(24px,4vw,44px);
+  overflow:hidden;border-radius:18px;color:#fff;
+  background:linear-gradient(118deg,#091a30 0%,#14365a 58%,#1e5275 100%);
+  box-shadow:0 16px 34px rgba(12,29,53,.17);
+}
+.rb-customer-hero-copy{position:relative;z-index:2;max-width:690px}
+.rb-customer-eyebrow{display:inline-flex;padding:7px 11px;border:1px solid rgba(226,190,117,.48);border-radius:30px;color:#f0d59e;font-size:10px;font-weight:800;letter-spacing:1.8px}
+.rb-customer-hero h2{margin:14px 0 8px;color:#fff;font-size:clamp(27px,4.4vw,42px);line-height:1.12;letter-spacing:-1px}
+.rb-customer-hero p{max-width:570px;margin:0;color:#d5e1ec;font-size:14px;line-height:1.7}
+.rb-customer-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.rb-customer-primary,.rb-customer-quiet{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:43px;padding:11px 17px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
+.rb-customer-primary{border:1px solid #e7c77f;background:linear-gradient(110deg,#f1d99e,#d7b46d);color:#142943}
+.rb-customer-quiet{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff}
+.rb-customer-hero-seal{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 136px;width:136px;height:136px;border:1px solid rgba(235,207,150,.55);border-radius:50%;color:#f0d59e;text-align:center;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 7px rgba(255,255,255,.025)}
+.rb-customer-hero-seal span{font-size:43px;font-weight:900;letter-spacing:-4px;line-height:1}
+.rb-customer-hero-seal small{margin-top:9px;font-size:8px;font-weight:800;letter-spacing:1.5px;line-height:1.5}
+.rb-customer-hero-glow{position:absolute;z-index:1;right:8%;top:-95px;width:330px;height:330px;border:1px solid rgba(238,211,160,.12);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.018),0 0 0 75px rgba(255,255,255,.014);pointer-events:none}
+.rb-customer-status-line{display:flex;align-items:center;gap:9px;min-height:56px;margin:14px 2px;padding:10px 14px;border:1px solid #e6eaf0;border-radius:11px;background:#fff}
+.rb-customer-status-line p{flex:1;margin:0;color:#526277;font-size:12px}
+.rb-customer-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#3a9b70;box-shadow:0 0 0 4px #e7f5ed}
+.rb-customer-status-label{color:#9aa5b3;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.rb-customer-details{min-width:0}
+#dashboard .customer-account-summary{gap:13px;margin:15px 0 20px}
+#dashboard .customer-account-summary>div{position:relative;min-width:0;padding:20px;border:1px solid #e6eaf0;border-radius:13px;background:linear-gradient(145deg,#fff,#fbfcfd);box-shadow:0 5px 17px rgba(14,35,59,.035)}
+#dashboard .customer-account-summary small{font-size:9px;letter-spacing:1.1px;color:#8996a6}
+#dashboard .customer-account-summary strong{margin-top:7px;color:#183653;font-size:15px}
+.rb-customer-lower-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+#dashboard .rb-customer-referral{min-width:0;margin:0!important;padding:22px;border:1px solid #e5eaf0;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(14,35,59,.04)}
+.rb-customer-orders-promo{position:relative;overflow:hidden;min-width:0;padding:22px;border:1px solid #e7dfce;border-radius:14px;background:linear-gradient(135deg,#fffdf8,#f7f1e5)}
+.rb-customer-card-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f1e5c9;color:#987438;font-size:19px}
+.rb-customer-card-kicker{display:block;margin-top:14px;color:#9a7a42;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.rb-customer-orders-promo h3{margin:7px 0;color:#193653;font-size:20px}
+.rb-customer-orders-promo p{margin:0;color:#6c7887;font-size:12px;line-height:1.65}
+.rb-customer-orders-promo button{display:inline-flex;align-items:center;gap:12px;margin-top:17px;padding:10px 13px;border:1px solid #d8c49b;border-radius:8px;background:#fff;color:#193653;font-size:11px;font-weight:800;cursor:pointer}
+.rb-customer-dashboard-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px;padding:15px 2px 0;border-top:1px solid #e5e9ef}
+.rb-customer-dashboard-footer span{color:#98a2af;font-size:10px}
+.rb-customer-dashboard-footer a{color:#24496c;font-size:11px;font-weight:800;text-decoration:none}
+#cart .paychangu-checkout{
+  position:relative;margin-top:28px;padding:clamp(18px,3vw,30px);
+  border:1px solid #e2e8ef;border-radius:19px;
+  background:linear-gradient(155deg,#fff 0%,#fcfdff 70%,#f7f9fc 100%);
+  box-shadow:0 16px 42px rgba(13,34,58,.075);
+}
+#cart .paychangu-heading{align-items:center;gap:15px;padding-bottom:21px;border-bottom:1px solid #edf0f4}
+#cart .paychangu-lock{width:48px;height:48px;border-radius:14px;background:#edf3f8;color:#173b63;font-size:23px}
+#cart .paychangu-kicker{font-size:9px;font-weight:900;letter-spacing:1.7px;color:#a27d3e}
+#cart .paychangu-heading h3{margin:5px 0;color:#102b49;font-size:clamp(20px,3vw,25px);letter-spacing:-.4px}
+#cart .paychangu-heading p{max-width:570px;margin:0;color:#788596;font-size:12px;line-height:1.6}
+#cart .paychangu-brand{padding:8px 11px;border:1px solid #e8edf2;border-radius:9px;background:#fff;font-size:17px}
+#cart .paychangu-steps{gap:12px;margin:22px 0 24px}
+#cart .paychangu-steps span{gap:8px;color:#a1aab6;font-size:11px}
+#cart .paychangu-steps span.current{color:#173b63}
+#cart .paychangu-steps span:not(.current):before,#cart .paychangu-steps span.current:before{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-size:10px}
+#cart .paychangu-steps span.current:before{background:#173b63;color:#fff}
+#cart .paychangu-steps span:not(.current):before{background:#eef1f5;color:#758397}
+#cart .paychangu-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+#cart .paychangu-fields label{margin-top:7px;color:#344b63;font-size:11px;font-weight:800}
+#cart .paychangu-fields label[for="checkoutShippingAddress"],#cart .paychangu-fields #checkoutShippingAddress,
+#cart .paychangu-fields label[for="checkoutDeliveryMethod"],#cart .paychangu-fields #checkoutDeliveryMethod{grid-column:1/-1}
+#cart .paychangu-fields input,#cart .paychangu-fields textarea,#cart .paychangu-fields select{
+  box-sizing:border-box;width:100%;margin:0 0 7px;padding:14px 13px;border:1px solid #dfe5ed;border-radius:9px;
+  background:#fff;color:#20374f;font-size:13px;transition:border-color .18s,box-shadow .18s;
+}
+#cart .paychangu-fields input:focus,#cart .paychangu-fields textarea:focus,#cart .paychangu-fields select:focus{outline:none;border-color:#9db2c7;box-shadow:0 0 0 3px rgba(42,91,132,.09)}
+#cart .paychangu-assurance{margin:17px 0;padding:15px;border:1px solid #e3eaf0;border-radius:11px;background:#f5f8fb}
+#cart .paychangu-assurance strong{color:#1d405f;font-size:12px}
+#cart .paychangu-assurance small{font-size:11px;line-height:1.65}
+#cart .paychangu-pay-button{min-height:54px;padding:15px 19px;border:1px solid #173b63;border-radius:10px;background:linear-gradient(110deg,#102a47,#1c4c70);box-shadow:0 8px 18px rgba(16,42,71,.17);font-size:13px;font-weight:800;transition:transform .18s,box-shadow .18s}
+#cart .paychangu-pay-button:hover{transform:translateY(-1px);box-shadow:0 11px 22px rgba(16,42,71,.2)}
+#cart .paychangu-pay-button strong{color:#f0d69e;font-size:23px}
+#cart .paychangu-footnote{margin-top:14px;color:#8995a4;font-size:10px;line-height:1.6}
+#cart .paychangu-minimum-notice{border-color:#e9dfc8!important;border-radius:10px!important;background:#fbf8f1!important;color:#6d5a37!important;font-size:12px!important}
+#cart .paychangu-minimum-notice strong{color:#765d2e}
+@media(max-width:700px){
+  #dashboard.rb-customer-dashboard{margin:12px auto;padding:12px;border-radius:15px}
+  .rb-customer-hero{min-height:0;padding:23px 19px;border-radius:13px}
+  .rb-customer-hero-seal{flex-basis:78px;width:78px;height:78px}
+  .rb-customer-hero-seal span{font-size:29px}
+  .rb-customer-hero-seal small{font-size:6px}
+  .rb-customer-hero h2{font-size:26px}
+  .rb-customer-hero p{font-size:12px}
+  .rb-customer-lower-grid{grid-template-columns:1fr}
+  #cart .paychangu-fields{grid-template-columns:1fr}
+  #cart .paychangu-fields label,#cart .paychangu-fields input,#cart .paychangu-fields textarea,#cart .paychangu-fields select{grid-column:1}
+}
+@media(max-width:420px){
+  .rb-customer-hero-seal{display:none}
+  .rb-customer-status-label{display:none}
+  .rb-customer-hero-actions{align-items:stretch;flex-direction:column}
+  .rb-customer-hero-actions button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #cart .paychangu-pay-button{transition:none}
+}
+</style>
+
 </head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
@@ -2547,18 +2653,33 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     </div>
   </section>
 
-  <section id="dashboard" class="panel secondary-page">
-    <h2>👤 My Customer Dashboard</h2>
-    <p id="dashboardStatus">Checking your account...</p>
-    <div id="dashboardDetails"></div>
-    <div id="referralDashboard" class="market-card" style="margin-top:18px"></div>
-    <div class="market-card" style="margin:18px 0;padding:16px">
-      <h3 style="margin:0 0 6px">📦 My Orders</h3>
-      <p style="margin:0 0 12px">Open your separate order page to view all orders, orders waiting for payment, and paid orders.</p>
-      <button class="primary" type="button" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking()">View my orders</button>
+  <section id="dashboard" class="panel secondary-page rb-customer-dashboard">
+    <div class="rb-customer-hero">
+      <div class="rb-customer-hero-copy">
+        <span class="rb-customer-eyebrow">THE RIANDERBLOG EXPERIENCE</span>
+        <h2>Welcome to your dashboard</h2>
+        <p>Your personal space to manage purchases, track deliveries and enjoy a smoother shopping experience.</p>
+        <div class="rb-customer-hero-actions">
+          <button class="rb-customer-primary" type="button" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking()">View my orders <span aria-hidden="true">→</span></button>
+          <button class="rb-customer-quiet" type="button" onclick="showDashboard()">Refresh account</button>
+        </div>
+      </div>
+      <div class="rb-customer-hero-seal" aria-hidden="true"><span>RB</span><small>SHOP WITH<br>CONFIDENCE</small></div>
+      <div class="rb-customer-hero-glow" aria-hidden="true"></div>
     </div>
-    <button class="primary" onclick="showDashboard()">Refresh Dashboard</button>
-    <p><a href="#cart">Go to My Shopping Cart</a></p>
+    <div class="rb-customer-status-line"><span class="rb-customer-status-dot"></span><p id="dashboardStatus" role="status">Checking your account...</p><span class="rb-customer-status-label">PERSONAL ACCOUNT</span></div>
+    <div id="dashboardDetails" class="rb-customer-details"></div>
+    <div class="rb-customer-lower-grid">
+      <div id="referralDashboard" class="market-card rb-customer-referral"></div>
+      <div class="rb-customer-orders-promo">
+        <span class="rb-customer-card-icon" aria-hidden="true">✦</span>
+        <span class="rb-customer-card-kicker">YOUR SHOPPING JOURNEY</span>
+        <h3>Every order, in one place.</h3>
+        <p>Check payment progress, follow delivery updates and keep your purchases organised.</p>
+        <button type="button" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking()">Explore my orders <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="rb-customer-dashboard-footer"><span>RIANDERBLOG · A more considered way to shop.</span><a href="#cart" onclick="showSection('cart');return false">Continue shopping <span aria-hidden="true">→</span></a></div>
   </section>
   <section id="customerRewards" class="panel secondary-page">
     <div class="admin-heading"><div><span class="admin-kicker">RIANDERBLOG REWARDS</span><h2>🪙 Customer Rewards &amp; Tasks</h2><p>Complete approved sponsored activities, collect coins and redeem shopping discounts.</p></div><button class="secondary" type="button" onclick="loadCustomerRewardsDashboard()">↻ Refresh</button></div>
