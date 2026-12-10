@@ -2243,33 +2243,12 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()"><span aria-hidden="true">☰</span><span class="menu-toggle-label">Menu</span></button>
   <div class="nav-links" id="navLinks">
     <a href="#products" onclick="showSection('products');closeMenu();return false">Home</a>
-    <details class="nav-more nav-account-more">
-      <summary>My Account</summary>
-      <div class="nav-more-menu">
-        <a href="#account" id="navMyAccount" hidden onclick="showSection('account');closeMenu();return false">My Account</a>
-        <a href="#orderTracking" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">My Orders</a>
-        <a href="./join.html" onclick="closeMenu()">Join RIANDERBLOG</a>
-      </div>
-    </details>
+    <a href="#account" id="navMyAccount" onclick="showSection('account');closeMenu();return false">My Account</a>
     <a href="#cart" onclick="showSection('cart');closeMenu();return false">Cart (<span id="cartCount">0</span>)</a>
-    <a href="#account" id="navCreateAccount" hidden onclick="showSection('account');setAccountMode('signup');closeMenu();return false">Create account</a>
-    <a href="#myAffiliateDashboard" id="navMyAffiliateEarnings" class="affiliate-nav-primary" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard();closeMenu();return false">My Affiliate Earnings</a>
-    <a href="#affiliates" id="navAffiliateCentre" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
-    <a href="#account" id="navSignIn" hidden onclick="showSection('account');setAccountMode('signin');closeMenu();return false">Sign in</a>
-    <a href="#messages" onclick="showSection('messages');closeMenu();return false">My messages</a>
     <a href="#orderTracking" id="navOrders" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Orders</a>
-    <a href="#dashboard" onclick="showSection('dashboard');showDashboard();closeMenu();return false">My dashboard</a>
-    <details class="nav-more">
-      <summary>Business &amp; Earnings</summary>
-      <div class="nav-more-menu">
-        <a href="#dashboard" class="nav-invite-link" onclick="showSection('dashboard');showDashboard();closeMenu();return false"><span class="nav-invite-icon">🎁</span><span class="nav-invite-copy"><strong>Invite &amp; Earn</strong><small>Earn MK1,000 shopping credit</small></span><span class="nav-invite-arrow">›</span></a>
-        <a href="#customerRewards" onclick="showSection('customerRewards');closeMenu();return false">🪙 Rewards &amp; Tasks</a>
-        <a href="#suppliers" data-notify-highlight="suppliers" onclick="showSection('suppliers');supplierShowMainPage('centre');closeMenu();return false">Business &amp; Seller Centre</a>
-        <a href="./dropshipping-commissions.html">Dropshipping commissions</a>
-        <a href="./international-dropshipping-partners.html">International dropshipping partners</a>
-        <a href="./advertise.html">Advertise With Us</a>
-      </div>
-    </details>
+    <a href="#messages" onclick="showSection('messages');closeMenu();return false">My Messages</a>
+    <a href="#affiliates" id="navAffiliateCentre" onclick="showSection('affiliates');closeMenu();return false">Affiliate Center</a>
+    <a href="#myAffiliateDashboard" id="navMyAffiliateEarnings" class="affiliate-nav-primary" onclick="showSection('myAffiliateDashboard');loadMarketplaceAffiliateDashboard();closeMenu();return false">My Affiliate Earnings</a>
     <a href="#visitorAnalyticsPanel" id="navWebsiteAnalytics" hidden style="display:none" onclick="showSection('visitorAnalyticsPanel');loadVisitorAnalytics();closeMenu();return false">Website Analytics</a>
     <a href="#adminPanel" id="navAffiliateManagement" class="admin-only" hidden style="display:none" onclick="openExternalAffiliateManagement();closeMenu();return false">Affiliate Management</a>
     <a href="#recommendedDeals" id="navRecommendedDeals" hidden style="display:none" onclick="showSection('recommendedDeals');loadExternalAffiliateDeals();closeMenu();return false">Recommended Deals</a>
