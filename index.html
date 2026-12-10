@@ -5481,12 +5481,13 @@ function orderStatusLabel(status){
     processing:'Processing your order',
     shipped:'Shipped / in transit',
     delivered:'Delivered',
+    completed:'Completed',
     cancelled:'Cancelled'
   };
   return labels[status]||String(status||'Status unavailable').replace(/_/g,' ');
 }
 function orderStatusRank(status){
-  return ['awaiting_admin_approval','processing','shipped','delivered'].indexOf(status);
+  return ['awaiting_admin_approval','processing','shipped','delivered','completed'].indexOf(status);
 }
 function orderItemDisplayName(value,maxLength=42){
  const name=String(value||'Product').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()||'Product';
