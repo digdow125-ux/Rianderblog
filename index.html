@@ -2193,6 +2193,32 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(prefers-reduced-motion:reduce){
   #cart .paychangu-pay-button{transition:none}
 }
+
+/* Cleaner customer dashboard: compact account tables and less visual clutter */
+#dashboard.rb-customer-dashboard{max-width:1080px;padding:clamp(12px,2vw,22px);background:#f8fafc;box-shadow:0 8px 28px rgba(12,29,53,.045)}
+.rb-customer-hero{min-height:178px;padding:clamp(20px,3vw,32px);box-shadow:none}
+.rb-customer-hero h2{font-size:clamp(24px,3.5vw,34px)}
+.rb-customer-hero p{font-size:13px;line-height:1.55}
+.rb-customer-hero-actions{margin-top:15px}
+.rb-customer-hero-seal{width:100px;height:100px;flex-basis:100px}
+.rb-customer-hero-seal span{font-size:34px}
+.rb-customer-hero-glow{opacity:.45}
+.rb-customer-status-line{min-height:44px;margin:11px 0;padding:8px 12px}
+#dashboard .customer-account-table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #e7ebf0;border-radius:10px;background:#fff}
+#dashboard .customer-account-table{width:100%;border-collapse:collapse;font-size:12px}
+#dashboard .customer-account-table th,#dashboard .customer-account-table td{padding:11px 13px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}
+#dashboard .customer-account-table tr:last-child th,#dashboard .customer-account-table tr:last-child td{border-bottom:0}
+#dashboard .customer-account-table th{width:38%;color:#788698;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.5px;background:#fafbfd}
+#dashboard .customer-account-table td{color:#213b57;font-weight:650;overflow-wrap:anywhere}
+#dashboard .customer-account-status{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf7f0;color:#28734a;font-size:10px}
+#dashboard .customer-dashboard-welcome{margin:8px 2px 14px;color:#687789;font-size:12px}
+.rb-customer-lower-grid{gap:12px;margin-top:10px}
+#dashboard .rb-customer-referral,.rb-customer-orders-promo{padding:17px;box-shadow:none}
+.rb-customer-card-icon,.rb-customer-card-kicker,.rb-customer-hero-glow{display:none}
+.rb-customer-orders-promo h3{margin:0 0 6px;font-size:17px}
+.rb-customer-orders-promo button{margin-top:12px}
+.rb-customer-dashboard-footer{margin-top:13px;padding-top:11px}
+@media(max-width:700px){.rb-customer-hero{padding:20px 16px}.rb-customer-lower-grid{grid-template-columns:1fr}#dashboard .customer-account-table th,#dashboard .customer-account-table td{padding:9px 10px}}
 </style>
 
 </head>
@@ -2343,7 +2369,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
           <option value="">Choose how you want to receive your order</option>
           <option value="Bus parcel">Bus parcel / bus depot</option>
           <option value="CTS Courier">CTS Courier</option>
-          <option value="City Speed Courier">City Speed Courier</option>
+          <option value="Speed Courier">Speed Courier</option>
           <option value="Post Office">Post Office</option>
           <option value="Private courier">Private courier</option>
           <option value="Other">Other</option>
@@ -5641,7 +5667,7 @@ async function loadReferralDashboard(user){
     if(refError)throw refError;
     const invited=rows||[];
     const earned=invited.filter(x=>x.status==='rewarded').length*1000;
-    if(el)el.innerHTML='<h3>🎁 Invite friends & earn</h3><p>Share your link. When a friend signs up and completes a paid order over <strong>MK20,000</strong>, you receive <strong>MK1,000</strong> shopping credit once.</p><p><strong>Your referral code:</strong> '+escapeHTML(data.referral_code)+'</p><button class="primary" type="button" onclick="copyReferralLink()">Copy my invite link</button><p><strong>Friends invited:</strong> '+invited.length+' &nbsp; <strong>Rewards earned:</strong> MK'+earned.toLocaleString()+'</p>';
+    if(el)el.innerHTML='<h3>🎁 Invite friends & earn</h3><p>Share your link. When a friend signs up and completes a paid order over <strong>MK20,000</strong>, you receive <strong>MK1,000</strong> shopping credit once.</p><div class="customer-account-table-wrap"><table class="customer-account-table"><tbody><tr><th>Referral code</th><td>'+escapeHTML(data.referral_code)+'</td></tr><tr><th>Friends invited</th><td>'+invited.length+'</td></tr><tr><th>Rewards earned</th><td><strong>MK'+earned.toLocaleString()+'</strong></td></tr></tbody></table></div><button class="primary" type="button" onclick="copyReferralLink()">Copy my invite link</button>';
   }catch(error){
     console.error('Referral dashboard could not load:',error);
     if(el)el.innerHTML='<h3>🎁 Invite friends & earn</h3><p>Your account is available, but invitation details could not be loaded. Please try Refresh Dashboard.</p>';
@@ -5851,7 +5877,7 @@ async function showDashboard() {
     if(!user){status.textContent="You are not signed in.";details.innerHTML='Please sign in using the My Account section.';return;}
     status.textContent="Welcome to RIANDERBLOG!";
     const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email||"Customer";
-    details.innerHTML='<div class="customer-account-summary"><div><small>ACCOUNT EMAIL</small><strong>'+escapeHTML(user.email||"")+'</strong></div><div><small>ACCOUNT STATUS</small><strong>'+(user.email_confirmed_at?"Verified":"Not verified")+'</strong></div><div><small>MEMBER SINCE</small><strong>'+escapeHTML(new Date(user.created_at).toLocaleDateString())+'</strong></div></div><p>Welcome, '+escapeHTML(name)+'. Manage your profile and use the menu to track your purchases.</p>';
+    details.innerHTML='<div class="customer-account-table-wrap"><table class="customer-account-table"><tbody><tr><th>Account email</th><td>'+escapeHTML(user.email||"")+'</td></tr><tr><th>Account status</th><td><span class="customer-account-status">'+(user.email_confirmed_at?"Verified":"Not verified")+'</span></td></tr><tr><th>Member since</th><td>'+escapeHTML(new Date(user.created_at).toLocaleDateString())+'</td></tr></tbody></table></div><p class="customer-dashboard-welcome">Welcome, '+escapeHTML(name)+'. Your account and purchases are ready to manage.</p>';
     await loadReferralDashboard(user);
   }catch(error){status.textContent="Could not load your account.";details.textContent=error.message;}
 }
