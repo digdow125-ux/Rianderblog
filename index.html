@@ -2057,7 +2057,14 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <a href="#affiliates" id="navAffiliateCentre" onclick="showSection('affiliates');closeMenu();return false">Affiliate centre</a>
     <a href="#account" id="navSignIn" hidden onclick="showSection('account');setAccountMode('signin');closeMenu();return false">Sign in</a>
     <a href="#messages" onclick="showSection('messages');closeMenu();return false">My messages</a>
-    <a href="#orderTracking" onclick="showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Track my orders</a>
+    <details class="nav-more nav-orders-more">
+      <summary>Orders</summary>
+      <div class="nav-more-menu">
+        <a href="#orderTracking" onclick="setCustomerOrderFilter('all');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">All Orders</a>
+        <a href="#orderTracking" onclick="setCustomerOrderFilter('pending');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Waiting for Payment</a>
+        <a href="#orderTracking" onclick="setCustomerOrderFilter('paid');showSection('orderTracking');showCustomerOrderTracking();closeMenu();return false">Paid Orders</a>
+      </div>
+    </details>
     <a href="#dashboard" onclick="showSection('dashboard');showDashboard();closeMenu();return false">My dashboard</a>
     <details class="nav-more">
       <summary>Business &amp; Earnings</summary>
@@ -2508,7 +2515,12 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <h3 style="margin-top:24px">My discount vouchers</h3><div id="customerRewardRedemptions"></div>
   </section>
   <section id="orderTracking" class="panel secondary-page">
-    <div class="customer-orders-heading"><div><span>YOUR PURCHASES</span><h2>📦 Track my orders</h2><p>Follow your orders from payment to delivery.</p></div><button class="secondary" onclick="showCustomerOrderTracking()">↻ Refresh</button></div>
+    <div class="customer-orders-heading"><div><span>YOUR PURCHASES</span><h2>📦 My Orders</h2><p>See unpaid orders, paid orders and delivery progress.</p></div><button class="secondary" onclick="showCustomerOrderTracking()">↻ Refresh</button></div>
+    <div class="customer-order-filters" role="group" aria-label="Filter orders">
+      <button type="button" class="active" data-order-filter="all" onclick="setCustomerOrderFilter('all');showCustomerOrderTracking()">All Orders</button>
+      <button type="button" data-order-filter="pending" onclick="setCustomerOrderFilter('pending');showCustomerOrderTracking()">Waiting for Payment</button>
+      <button type="button" data-order-filter="paid" onclick="setCustomerOrderFilter('paid');showCustomerOrderTracking()">Paid Orders</button>
+    </div>
     <p id="orderTrackingStatus">Sign in to view your orders and delivery updates.</p>
     <div id="customerOrderTrackingList"></div><div id="customerFulfilmentConfirmations"></div>
   </section>
@@ -5289,6 +5301,11 @@ async function startPayChanguCheckout() {
             if(!resumeData?.success||!resumeData.checkout_url)throw new Error(resumeData?.error||"Your saved payment could not be resumed.");
             const resumeUrl=new URL(resumeData.checkout_url);
             if(resumeUrl.protocol!=="https:")throw new Error("The payment link is not secure.");
+            // The saved unpaid order is now safely recoverable from My Orders.
+            // Clear the cart only after the server confirms the existing order was resumed.
+            cart=[];
+            localStorage.setItem("rianderCart",JSON.stringify(cart));
+            updateCart();
             window.location.href=resumeUrl.href;
             return;
         }
@@ -5315,8 +5332,13 @@ async function startPayChanguCheckout() {
         if (!data || data.success !== true) {
             throw new Error(data?.error || "Checkout could not be completed.");
         }
+        // The server has created and saved this order. Move its items out of the cart
+        // immediately; they remain visible under Orders until payment is confirmed.
+        cart=[];
+        localStorage.setItem("rianderCart",JSON.stringify(cart));
+        updateCart();
+
         if(data.paid_by_wallet===true){
-            cart=[];
             localStorage.setItem("rianderCart",JSON.stringify(cart));
             updateCart();
             message.textContent="Order "+(data.order_number||"")+" placed successfully using your shopping credit. No PayChangu payment is due.";
@@ -5652,7 +5674,13 @@ async function customerConfirmOrderReceived(orderId){
   }
 }
 
+let customerOrderFilter='all';
+function setCustomerOrderFilter(filter){
+  customerOrderFilter=['all','pending','paid'].includes(filter)?filter:'all';
+  document.querySelectorAll('[data-order-filter]').forEach(button=>button.classList.toggle('active',button.dataset.orderFilter===customerOrderFilter));
+}
 async function showCustomerOrderTracking(){
+  setCustomerOrderFilter(customerOrderFilter);
   const status=document.getElementById("orderTrackingStatus");
   const box=document.getElementById("customerOrderTrackingList");
   if(!status||!box)return;
@@ -5679,8 +5707,9 @@ async function showCustomerOrderTracking(){
       if(updatesError)throw updatesError;
       (updates||[]).forEach(update=>{(updatesByOrder[update.order_id] ||= []).push(update);});
     }
-    status.textContent="Showing "+(orders?.length||0)+" order(s).";
-    box.innerHTML=!orders?.length?'<div class="customer-orders-empty"><strong>No orders yet</strong><p>Your purchases and tracking updates will appear here after checkout.</p><button class="primary" onclick="showSection(\'products\')">Explore products</button></div>':(orders||[]).map(order=>renderCustomerOrderTracking(order,updatesByOrder[order.id]||[])).join("");
+    const filteredOrders=(orders||[]).filter(order=>customerOrderFilter==='all'||(customerOrderFilter==='paid'?order.payment_status==='paid':order.payment_status!=='paid'&&order.order_status==='awaiting_payment'));
+    status.textContent="Showing "+filteredOrders.length+" "+(customerOrderFilter==='pending'?'unpaid':customerOrderFilter==='paid'?'paid':'')+" order(s).";
+    box.innerHTML=!filteredOrders.length?'<div class="customer-orders-empty"><strong>'+(customerOrderFilter==='pending'?'No orders waiting for payment':customerOrderFilter==='paid'?'No paid orders yet':'No orders yet')+'</strong><p>'+(customerOrderFilter==='pending'?'Orders awaiting payment will appear here.':customerOrderFilter==='paid'?'Successfully paid orders will appear here.':'Your purchases and tracking updates will appear here after checkout.')+'</p><button class="primary" onclick="showSection(\'products\')">Explore products</button></div>':filteredOrders.map(order=>renderCustomerOrderTracking(order,updatesByOrder[order.id]||[])).join("");
   }catch(error){status.textContent="Could not load your orders: "+error.message;}
   await loadCustomerFulfilmentConfirmations();
 }
@@ -8994,6 +9023,9 @@ async function loadAdminExecutiveInsights(){
 .rb-analytics-summary-table td:nth-child(2){background:#fbfcfe}
 .rb-summary-number{color:#173f68;font-size:21px;font-weight:850;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.rb-analytics-summary{padding:13px;margin:14px 0 22px}.rb-analytics-summary-title{align-items:flex-start;flex-direction:column}.rb-summary-updated{align-self:flex-start}.rb-analytics-summary-table{min-width:570px}.rb-analytics-summary-table td{padding:12px 10px}}
+.customer-order-filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.customer-order-filters button{background:#eef2f7;color:#344960;border:1px solid #dce4ee;border-radius:22px;padding:9px 14px;font-size:12px}
+.customer-order-filters button.active{background:#173b63;color:#fff;border-color:#173b63}
 </style>
 
 
