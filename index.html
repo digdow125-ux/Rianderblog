@@ -8840,5 +8840,126 @@ async function loadAdminExecutiveInsights(){
 @media(max-width:650px){.rb-analytics-summary{padding:13px;margin:14px 0 22px}.rb-analytics-summary-title{align-items:flex-start;flex-direction:column}.rb-summary-updated{align-self:flex-start}.rb-analytics-summary-table{min-width:570px}.rb-analytics-summary-table td{padding:12px 10px}}
 </style>
 
+
+<script>
+/* RIANDERBLOG verified payment return handler
+   The payment provider return is only a signal to check the order.
+   The database status, written by the signed PayChangu webhook after provider verification,
+   is the only source used to display a successful payment. */
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const paymentFlag = params.get('payment');
+  if (!['return','complete'].includes(paymentFlag)) return;
+
+  const orderId = params.get('order_id');
+  const txRef = params.get('tx_ref');
+  if (!orderId && !txRef) return;
+
+  let panel;
+  let checking = false;
+  let finished = false;
+
+  function ensurePanel(){
+    if(panel) return panel;
+    panel=document.createElement('div');
+    panel.id='rianderPaymentReturnNotice';
+    panel.setAttribute('role','status');
+    panel.setAttribute('aria-live','polite');
+    panel.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,20,38,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif';
+    panel.innerHTML='<div style="width:min(100%,480px);background:#fff;color:#263244;border-radius:18px;padding:28px 22px;box-shadow:0 18px 60px rgba(0,0,0,.28);text-align:center"><div id="rianderPaymentIcon" style="font-size:42px;margin-bottom:10px">⏳</div><h2 id="rianderPaymentTitle" style="margin:0 0 10px;color:#10213e">Checking your payment</h2><p id="rianderPaymentText" style="margin:0 0 18px;line-height:1.6">Please wait while RIANDERBLOG confirms your payment with the payment provider. Do not pay again.</p><p id="rianderPaymentOrder" style="font-weight:700;margin:0 0 18px"></p><button id="rianderPaymentAction" type="button" style="display:none;border:0;border-radius:10px;padding:13px 20px;background:#10213e;color:#fff;font-weight:700;cursor:pointer">View my order</button></div>';
+    document.body.appendChild(panel);
+    return panel;
+  }
+  function showState(icon,title,message,orderNumber,actionLabel,action){
+    ensurePanel();
+    panel.querySelector('#rianderPaymentIcon').textContent=icon;
+    panel.querySelector('#rianderPaymentTitle').textContent=title;
+    panel.querySelector('#rianderPaymentText').textContent=message;
+    panel.querySelector('#rianderPaymentOrder').textContent=orderNumber||'';
+    const button=panel.querySelector('#rianderPaymentAction');
+    button.textContent=actionLabel||'';
+    button.style.display=action?'inline-block':'none';
+    button.onclick=action||null;
+  }
+  function openOrders(){
+    if(panel)panel.remove();
+    try{history.replaceState({},document.title,window.location.pathname+window.location.hash);}catch(_){}
+    if(typeof window.showSection==='function')window.showSection('orderTracking');
+    if(typeof window.showCustomerOrderTracking==='function')window.showCustomerOrderTracking();
+  }
+  async function getClient(){
+    const client=window.__rianderEntryClient;
+    if(!client)throw new Error('RIANDERBLOG account service is not ready. Refresh this page to check again.');
+    return client;
+  }
+  async function checkPayment(){
+    if(checking||finished)return;
+    checking=true;
+    showState('⏳','Checking your payment','We are checking the payment status recorded for your order. Please do not make another payment.','','',null);
+    try{
+      const client=await getClient();
+      const sessionResult=await client.auth.getSession();
+      if(sessionResult.error)throw sessionResult.error;
+      const user=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user;
+      if(!user){
+        showState('🔐','Sign in to confirm your payment','Your payment return was received, but we need you to sign in to securely match it to your order.','','Go to sign in',function(){
+          window.location.href='./account.html?mode=signin';
+        });
+        return;
+      }
+      let order=null;
+      let lastError=null;
+      for(let attempt=0;attempt<21;attempt++){
+        let query=client.from('orders')
+          .select('id,order_number,total_amount,currency,payment_status,order_status')
+          .eq('user_id',user.id);
+        query=orderId?query.eq('id',orderId):query.eq('paychangu_reference',txRef);
+        const result=await query.maybeSingle();
+        if(result.error)throw result.error;
+        order=result.data;
+        if(!order){
+          showState('⚠️','Order not found','We could not match this payment return to an order on your account. Please contact RIANDERBLOG support before trying to pay again.','','Go to my orders',openOrders);
+          return;
+        }
+        if(order.payment_status==='paid'){
+          finished=true;
+          try{
+            localStorage.setItem('rianderCart',JSON.stringify([]));
+            if(typeof window.updateCart==='function')window.updateCart();
+          }catch(_){}
+          showState('✅','Payment received!','Your payment has been successfully confirmed. RIANDERBLOG has received your payment and your order is now awaiting admin approval.', 'Order '+(order.order_number||order.id)+' · '+(order.currency||'')+' '+Number(order.total_amount||0).toLocaleString(), 'View my order',openOrders);
+          try{history.replaceState({},document.title,window.location.pathname+window.location.hash);}catch(_){}
+          setTimeout(function(){
+            if(typeof window.showSection==='function')window.showSection('orderTracking');
+            if(typeof window.showCustomerOrderTracking==='function')window.showCustomerOrderTracking();
+          },500);
+          return;
+        }
+        if(order.payment_status==='failed'){
+          finished=true;
+          showState('❌','Payment was not confirmed','The payment provider has not confirmed a successful payment for this order. Check your payment account before trying again, or contact RIANDERBLOG support.','Order '+(order.order_number||order.id),'View my order',openOrders);
+          return;
+        }
+        if(attempt<20)await new Promise(resolve=>setTimeout(resolve,2000));
+      }
+      showState('⏳','Payment confirmation is taking longer','Your payment is still being checked. Do not pay again. Refresh your order list in a moment; it will update automatically once the provider confirms the payment.',order?'Order '+(order.order_number||order.id):'','Check again',function(){
+        checking=false;
+        checkPayment();
+      });
+    }catch(error){
+      console.error('RIANDERBLOG payment return check:',error);
+      showState('⚠️','Could not confirm payment yet',error&&error.message?error.message:'Please refresh and check your order status. Do not pay again while the status is pending.','','Check again',function(){
+        checking=false;
+        checkPayment();
+      });
+    }finally{
+      checking=false;
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',checkPayment,{once:true});
+  else checkPayment();
+})();
+</script>
+
 </body>
 </html>
