@@ -6835,7 +6835,7 @@ async function loadCustomerFulfilmentConfirmations(){
    const i=im.get(f.order_item_id)||{},d=dm.get(f.order_item_id);
    const issue=d?'<p class="small-note">Your report is '+escapeHTML(d.status.replace(/_/g,' '))+'. Keep the item until RIANDERBLOG completes its review.</p>':'<button class="secondary" onclick="customerReportItemIssue('+f.order_item_id+')">Report wrong / damaged goods</button>';
    const photoInput='<label>Photo of the product received</label><input type="file" accept="image/jpeg,image/png,image/webp" id="customerReceiptPhoto-'+f.id+'" style="margin:8px 0">';
-   const confirmButton=(!d||d.status==='resolved_supplier')?photoInput+'<button class="primary" onclick="customerConfirmItemReceived(\''+f.id+'\\')">Upload photo & confirm receipt</button>':'';
+   const confirmButton=(!d||d.status==='resolved_supplier')?photoInput+'<button class="primary" data-fulfilment-id="'+f.id+'" onclick="customerConfirmItemReceived(this.dataset.fulfilmentId)">Upload photo & confirm receipt</button>':'';
    return '<div class="listing"><strong>'+escapeHTML(i.product_name||'Product')+' × '+Number(i.quantity||1)+'</strong><p>RIANDERBLOG admin has approved this delivery. Confirm only if you received the correct goods.</p>'+issue+confirmButton+'</div>';
   }).join('')+'</div>':'';
  }catch(e){box.textContent='Could not load delivery confirmations: '+e.message;}
