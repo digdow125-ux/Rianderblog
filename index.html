@@ -5870,9 +5870,20 @@ async function initialiseCurrency(){
     const r=await fetch('https://ipapi.co/json/');
     if(!r.ok)throw new Error('Country lookup failed');
     const geo=await r.json();
-    detectedCurrency=String(geo.currency || currencyByCountry[geo.country_code] || '').toUpperCase();
+    const countryCode=String(geo.country_code || '').toUpperCase();
+    // Prefer our country-to-currency mapping over the provider's currency
+    // field so Malawi is always identified as MWK (not MMK).
+    detectedCurrency=String(currencyByCountry[countryCode] || geo.currency || '').toUpperCase();
+    if(countryCode==='MW'){
+      detectedCurrency='MWK';
+      localStorage.setItem('rianderblog_currency','MWK');
+    }
   } catch(e) {}
   displayCurrency=localStorage.getItem('rianderblog_currency') || detectedCurrency || 'MWK';
+  if(detectedCurrency==='MWK' && displayCurrency==='MMK'){
+    displayCurrency='MWK';
+    localStorage.setItem('rianderblog_currency','MWK');
+  }
   await loadRates();
   populateCurrencyOptions();
   const select=document.getElementById('currencySelect');
