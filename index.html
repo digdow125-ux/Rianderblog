@@ -5542,6 +5542,7 @@ function renderCustomerOrderTracking(order,updates){
         </div>`).join('')}</div>`}
       <div class="customer-track-history"><h4>Tracking updates</h4>${timeline}</div>
       ${order.shipping_address?'<p class="customer-order-address"><strong>Delivery address:</strong> '+escapeHTML(order.shipping_address)+'</p>':''}
+      ${order.delivery_method?'<p class="customer-order-address"><strong>Preferred transport:</strong> '+escapeHTML(order.delivery_method)+'</p>':''}
     </article>`;
 }
 async function showDashboard() {
@@ -7417,10 +7418,15 @@ async function loadStaffPanel(){
   let member=null;
   if(!owner){
    box.textContent='Checking staff membership…';
-   const r=await withTimeout(db.from('staff_members').select('id,email,permissions,status').eq('user_id',user.id).maybeSingle(),'Staff membership check');
+   const [r,ar]=await Promise.all([
+    withTimeout(db.from('staff_members').select('id,email,permissions,status').eq('user_id',user.id).eq('status','active').maybeSingle(),'Support Staff membership check'),
+    withTimeout(db.from('admin_support_staff').select('id,email,status').eq('user_id',user.id).eq('status','active').maybeSingle(),'Admin Support Staff membership check')
+   ]);
    if(r.error)throw r.error;
-   if(!r.data||r.data.status!=='active'){box.textContent='This signed-in account is not an active staff member. Ask the RIANDERBLOG owner to activate it.';return;}
-   member=r.data;
+   if(ar.error)throw ar.error;
+   if(!r.data&&!ar.data){box.textContent='This signed-in account is not active Support Staff or Admin Support Staff.';return;}
+   member=r.data||null;
+   window.rianderAdminSupportMembership=ar.data||null;
   }
   window.rianderStaffMembership=member;
   box.textContent=owner?'Owner verified. Loading staff management…':'Staff account verified. Loading assigned work…';
