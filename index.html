@@ -3489,7 +3489,7 @@ async function loadVisitorAnalytics(){
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value??0);};
   set('visitorTotalVisits',Number(stats.total_visits||0).toLocaleString());
   set('visitorTodayVisits',Number(stats.today_visits||0).toLocaleString());
-  set('visitorTodayUnique',Number(stats.week_visitors||0).toLocaleString());
+  set('visitorTodayUnique',Number(stats.today_unique||0).toLocaleString());
   const dailyData=stats.last_7_days||[];
   const renderLineChart=(container,rows,labelFor,valueFor,description)=>{
    if(!container)return;
@@ -8046,10 +8046,14 @@ async function staffReviewFulfilment(id,action){
     status.textContent='Owner account verified. Checking Staff Panel…';
    }else{
     status.textContent='Checking your staff membership…';
-    const member=await client.from('staff_members').select('id,status').eq('user_id',user.id).maybeSingle();
-    if(member.error)throw new Error('Staff membership database check failed: '+member.error.message);
-    if(!member.data||member.data.status!=='active'){status.textContent='This account is signed in but is not an active staff member.';return;}
-    status.textContent='Active staff account verified. Loading your workspace…';
+    const [member,adminSupport]=await Promise.all([
+     client.from('staff_members').select('id,status').eq('user_id',user.id).eq('status','active').maybeSingle(),
+     client.from('admin_support_staff').select('id,status').eq('user_id',user.id).eq('status','active').maybeSingle()
+    ]);
+    if(member.error)throw new Error('Support Staff membership check failed: '+member.error.message);
+    if(adminSupport.error)throw new Error('Admin Support Staff membership check failed: '+adminSupport.error.message);
+    if(!member.data&&!adminSupport.data){status.textContent='This account is signed in but is not an active Support Staff or Admin Support Staff account.';return;}
+    status.textContent=adminSupport.data?'Admin Support Staff account verified. Loading your workspace…':'Active Support Staff account verified. Loading your workspace…';
    }
    if(typeof window.loadStaffPanel==='function')await window.loadStaffPanel();
    else{
