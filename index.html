@@ -4854,9 +4854,6 @@ function rbBuildFeatureShowcase() {
       <div class="rb-feature-heading"><span>POPULAR PICKS</span><strong>Most Viewed Products</strong></div>
       ${rbBuildMovingTrack(mostViewed, "Most viewed products moving right to left")}
     </div>
-    <div class="rb-ad-placement" id="rbAdPlacement475762" aria-label="Advertisement">
-      <span class="rb-ad-label">ADVERTISEMENT</span>
-    </div>
   </section>`;
 }
 
@@ -4902,19 +4899,47 @@ function displayProducts() {
     `;
   }).join("");
 
-  // Insert the two moving discovery banners immediately after the first three products.
+  // Keep New Arrivals and Most Viewed Products after the first three products.
   if (filtered.length >= 3) {
     const firstThree = Array.from(list.children).filter(el => el.classList && el.classList.contains("product"));
     if (firstThree.length >= 3) {
       firstThree[2].insertAdjacentHTML("afterend", rbBuildFeatureShowcase());
-      const adPlacement = list.querySelector("#rbAdPlacement475762");
-      if (adPlacement && !adPlacement.querySelector("script")) {
+
+      // Add up to four adverts, each after four complete product rows
+      // beneath the discovery showcase. Row positions are measured from
+      // the rendered grid so this works across phone, tablet and desktop.
+      const showcase = list.querySelector(".rb-feature-showcase");
+      const productsBelowShowcase = [];
+      let afterShowcase = false;
+      Array.from(list.children).forEach(el => {
+        if (el === showcase) { afterShowcase = true; return; }
+        if (afterShowcase && el.classList && el.classList.contains("product")) {
+          productsBelowShowcase.push(el);
+        }
+      });
+
+      const rows = [];
+      productsBelowShowcase.forEach(card => {
+        const top = card.offsetTop;
+        let row = rows.find(item => Math.abs(item.top - top) < 2);
+        if (!row) { row = { top, cards: [] }; rows.push(row); }
+        row.cards.push(card);
+      });
+
+      [16, 12, 8, 4].forEach(rowCount => {
+        if (rows.length < rowCount) return;
+        const afterCard = rows[rowCount - 1].cards[rows[rowCount - 1].cards.length - 1];
+        const ad = document.createElement("div");
+        ad.className = "rb-ad-placement";
+        ad.setAttribute("aria-label", "Advertisement");
+        ad.innerHTML = '<span class="rb-ad-label">ADVERTISEMENT</span>';
         const adScript = document.createElement("script");
         adScript.async = true;
         adScript.src = "https://js.wpadmngr.com/static/adManager.js";
         adScript.setAttribute("data-admpid", "475762");
-        adPlacement.appendChild(adScript);
-      }
+        ad.appendChild(adScript);
+        afterCard.insertAdjacentElement("afterend", ad);
+      });
     }
   }
 }
