@@ -5333,7 +5333,8 @@ function removeFromCart(id,colour='') {
 
 function updateCart() {
   const itemCount=cart.reduce((sum,x)=>sum+Number(x.quantity||0),0);
-  document.getElementById("cartCount").textContent=itemCount;
+  const cartCountElement=document.getElementById("cartCount");
+  if(cartCountElement)cartCountElement.textContent=itemCount;
   const headerCount=document.getElementById("headerCartCount");
   if(headerCount)headerCount.textContent=itemCount;
 
