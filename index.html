@@ -5404,7 +5404,7 @@ async function continueToPurchase(){
   if(belowMinimum){alert(belowMinimum.name+" requires a minimum order of "+Number(belowMinimum.minimum_order_quantity||1)+" unit(s).");return;}
   showSection("checkoutDetails");
 }
-function startPayChanguCheckout() {
+async function startPayChanguCheckout() {
     const button = document.getElementById("payChanguButton");
     const message = document.getElementById("checkoutMessage");
 
