@@ -5257,6 +5257,42 @@ async function startPayChanguCheckout() {
             }
         }
 
+        // If this exact cart already has a recent unpaid order, resume it instead of inserting a duplicate.
+        const recentCutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+        const {data:unpaidOrders,error:unpaidLookupError}=await db.from("orders")
+            .select("id,customer_phone,shipping_address,delivery_method,total_amount,currency,created_at")
+            .eq("user_id",user.id)
+            .eq("order_status","awaiting_payment")
+            .in("payment_status",["pending","failed"])
+            .gte("created_at",recentCutoff)
+            .order("created_at",{ascending:false})
+            .limit(10);
+        if(unpaidLookupError)throw new Error("Could not check your previous unpaid orders. Please refresh and try again.");
+        let matchingPendingOrder=null;
+        for(const pendingOrder of (unpaidOrders||[])){
+            if(String(pendingOrder.customer_phone||"").trim()!==customerPhone ||
+               String(pendingOrder.shipping_address||"").trim()!==shippingAddress ||
+               String(pendingOrder.delivery_method||"")!==deliveryMethod ||
+               String(pendingOrder.currency||"").toUpperCase()!==cartCurrency)continue;
+            const {data:savedItems,error:savedItemsError}=await db.from("order_items")
+                .select("product_id,quantity,selected_colour").eq("order_id",pendingOrder.id);
+            if(savedItemsError)throw new Error("Could not verify your previous order items. Please try again.");
+            const normalizeItems=rows=>(rows||[]).map(x=>String(x.product_id)+"|"+Number(x.quantity)+"|"+String(x.selected_colour||"").trim()).sort();
+            if(JSON.stringify(normalizeItems(savedItems))===JSON.stringify(normalizeItems(items))){
+                matchingPendingOrder=pendingOrder;break;
+            }
+        }
+        if(matchingPendingOrder){
+            message.textContent="We found your existing unpaid order. Reconnecting its payment…";
+            const {data:resumeData,error:resumeError}=await db.functions.invoke("paychangu-checkout",{body:{existing_order_id:matchingPendingOrder.id}});
+            if(resumeError)throw resumeError;
+            if(!resumeData?.success||!resumeData.checkout_url)throw new Error(resumeData?.error||"Your saved payment could not be resumed.");
+            const resumeUrl=new URL(resumeData.checkout_url);
+            if(resumeUrl.protocol!=="https:")throw new Error("The payment link is not secure.");
+            window.location.href=resumeUrl.href;
+            return;
+        }
+
         const { data, error } = await db.functions.invoke(
             "paychangu-checkout",
             {
