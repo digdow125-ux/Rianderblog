@@ -3325,7 +3325,8 @@ async function updateAdminVisibility(user) {
     const el=document.getElementById(id);
     if(!el)return;
     el.hidden=!allowed;
-    el.style.display=allowed?'inline-flex':'none';
+    // Force the role-based visibility to win over older navigation CSS rules.
+    el.style.setProperty('display',allowed?'inline-flex':'none','important');
     el.setAttribute('aria-hidden',allowed?'false':'true');
   };
   setNavAccess('adminNavLink',canAdmin);
