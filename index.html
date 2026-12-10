@@ -5861,7 +5861,7 @@ document.addEventListener('click',event=>{
 
 // Detect each visitor's country and show prices in its local currency.
 // A visitor's manual currency choice is remembered on that device.
-let displayCurrency = localStorage.getItem('rianderblog_currency') || 'USD';
+let displayCurrency = localStorage.getItem('rianderblog_currency') || 'MWK';
 let exchangeRates = {};
 const currencyByCountry = {MW:'MWK',US:'USD',GB:'GBP',ZA:'ZAR',KE:'KES',NG:'NGN',GH:'GHS',IN:'INR',CA:'CAD',AU:'AUD',JP:'JPY',DE:'EUR',FR:'EUR',IT:'EUR',ES:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',IE:'EUR',PT:'EUR',FI:'EUR',GR:'EUR',CY:'EUR',LU:'EUR',MT:'EUR',SK:'EUR',SI:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',CH:'CHF',CN:'CNY',HK:'HKD',SG:'SGD',MY:'MYR',ID:'IDR',PH:'PHP',TH:'THB',VN:'VND',PK:'PKR',BD:'BDT',LK:'LKR',NP:'NPR',UG:'UGX',TZ:'TZS',RW:'RWF',ZM:'ZMW',BW:'BWP',SZ:'SZL',LS:'LSL',MZ:'MZN',AO:'AOA',ET:'ETB',EG:'EGP',MA:'MAD',TN:'TND',TR:'TRY',IL:'ILS',SA:'SAR',AE:'AED',QA:'QAR',KW:'KWD',BH:'BHD',OM:'OMR',JO:'JOD',BR:'BRL',MX:'MXN',AR:'ARS',CL:'CLP',CO:'COP',PE:'PEN',UY:'UYU',PY:'PYG',BO:'BOB',CR:'CRC',PA:'PAB',DO:'DOP',JM:'JMD',TT:'TTD',BB:'BBD',BS:'BSD',GD:'XCD',VC:'XCD',LC:'XCD',AG:'XCD',DM:'XCD',KN:'XCD',AI:'XCD',US:'USD',NZ:'NZD',FJ:'FJD',PG:'PGK',KR:'KRW'};
 async function initialiseCurrency(){
@@ -5872,7 +5872,7 @@ async function initialiseCurrency(){
     const geo=await r.json();
     detectedCurrency=String(geo.currency || currencyByCountry[geo.country_code] || '').toUpperCase();
   } catch(e) {}
-  displayCurrency=localStorage.getItem('rianderblog_currency') || detectedCurrency || 'USD';
+  displayCurrency=localStorage.getItem('rianderblog_currency') || detectedCurrency || 'MWK';
   await loadRates();
   populateCurrencyOptions();
   const select=document.getElementById('currencySelect');
