@@ -3197,8 +3197,8 @@ async function showSection(id){
       if(id==="externalAffiliateManagement"&&!owner){
         throw new Error('Affiliate management is available only to the main RIANDERBLOG owner.');
       }
-      if(id==="visitorAnalyticsPanel"&&!owner&&!adminSupport){
-        throw new Error('Website analytics are available only to the owner and active Admin Support Staff.');
+      if(id==="visitorAnalyticsPanel"&&!owner&&!staff&&!adminSupport){
+        throw new Error('Website analytics are available only to the owner, active Support Staff, and active Admin Support Staff.');
       }
     }catch(error){
       alert(error?.message||'Authorised access is required.');
@@ -3319,7 +3319,7 @@ async function updateAdminVisibility(user) {
   window.rianderAdminSupportMembership=adminSupport;
   const canAdmin=owner||!!adminSupport;
   const teamAccess=owner||!!staff||!!adminSupport;
-  const canViewVisitorAnalytics=owner||!!adminSupport;
+  const canViewVisitorAnalytics=owner||!!staff||!!adminSupport;
 
   const setNavAccess=(id,allowed)=>{
     const el=document.getElementById(id);
@@ -3345,7 +3345,7 @@ async function updateAdminVisibility(user) {
   const visitorNote=document.getElementById('staffViewerAnalyticsNote');
   if(visitorNote){
     visitorNote.style.display=canViewVisitorAnalytics?'block':'none';
-    visitorNote.textContent=canViewVisitorAnalytics?(owner?'Owner access: open the website visitor reports to review marketplace traffic.':'Admin Support access: view website visitor reports and marketplace traffic.'):'';
+    visitorNote.textContent=canViewVisitorAnalytics?(owner?'Owner access: open the website visitor reports to review marketplace traffic.':adminSupport?'Admin Support Staff access: view website visitor reports and marketplace traffic.':'Support Staff access: view website visitor reports and marketplace traffic.'):'';
   }
 
   const status=document.getElementById('adminStatus');
@@ -3473,11 +3473,15 @@ async function loadVisitorAnalytics(){
   const viewer=sessionData.session?.user;
   let allowed=!!viewer&&viewer.id===ADMIN_USER_ID;
   if(viewer&&!allowed){
-   const {data:membership,error:membershipError}=await db.from('admin_support_staff').select('id').eq('user_id',viewer.id).eq('status','active').maybeSingle();
-   if(membershipError)throw membershipError;
-   allowed=!!membership;
+   const [supportResult,adminSupportResult]=await Promise.all([
+    db.from('staff_members').select('id').eq('user_id',viewer.id).eq('status','active').maybeSingle(),
+    db.from('admin_support_staff').select('id').eq('user_id',viewer.id).eq('status','active').maybeSingle()
+   ]);
+   if(supportResult.error)throw supportResult.error;
+   if(adminSupportResult.error)throw adminSupportResult.error;
+   allowed=!!supportResult.data||!!adminSupportResult.data;
   }
-  if(!allowed)throw new Error('Website analytics are available only to the owner and active Admin Support Staff.');
+  if(!allowed)throw new Error('Website analytics are available only to the owner, active Support Staff, and active Admin Support Staff.');
   const {data,error}=await db.rpc('get_visitor_analytics');
   if(error)throw error;
   const stats=data||{};
@@ -7918,9 +7922,9 @@ async function loadStaffTasks(p){
  document.getElementById('staffSocialNote').textContent=generalAccess?'Promotion Hub is grouped here under Marketing & social-media promotion.':'This account is assigned to delivery and assembly only; promotion tools are not enabled.';
  const viewerLink=document.getElementById('staffViewerAnalyticsLink');
  const viewerNote=document.getElementById('staffViewerAnalyticsNote');
- const canViewTeamAnalytics=owner;
- if(viewerLink)viewerLink.style.display='none';
- if(viewerNote)viewerNote.style.display='none';
+ const canViewTeamAnalytics=owner||!!window.rianderStaffMembership||!!window.rianderAdminSupportMembership;
+  if(viewerLink)viewerLink.style.display=canViewTeamAnalytics?'inline-block':'none';
+  if(viewerNote){viewerNote.style.display=canViewTeamAnalytics?'block':'none';viewerNote.textContent=owner?'Owner access: open the website visitor reports to review marketplace traffic.':window.rianderAdminSupportMembership?'Admin Support Staff access: view website visitor reports and marketplace traffic.':'Support Staff access: view website visitor reports and marketplace traffic.';}
  const panels={supplier:'staffSupplierTasks',product:'staffProductTasks',order:'staffOrderTasks',delivery:'staffDeliveryTasks',fulfilment:'staffFulfilmentTasks',other:'staffOtherTasks'};
  for(const [key,id] of Object.entries(panels)){const el=document.getElementById(id)?.closest('section');if(el)el.style.display=deliveryOnly?(key==='delivery'?'block':'none'):(key==='delivery'?'none':'block');}
  const socialPanel=document.getElementById('staffSocialNote')?.closest('details');if(socialPanel)socialPanel.style.display=generalAccess?'block':'none';
