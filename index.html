@@ -5300,7 +5300,23 @@ async function startPayChanguCheckout() {
 
         message.textContent = "Opening secure PayChangu checkout...";
 
-        window.location.assign(checkoutUrl.href);
+        // Replace the current page so mobile browsers and installed PWAs
+        // navigate directly to the hosted PayChangu checkout.
+        const payChanguLink = document.createElement("a");
+        payChanguLink.href = checkoutUrl.href;
+        payChanguLink.textContent = "Tap here to open PayChangu securely";
+        payChanguLink.target = "_self";
+        payChanguLink.rel = "noopener";
+        payChanguLink.style.cssText = "display:inline-block;margin-top:10px;padding:12px 16px;background:#10213e;color:#fff;border-radius:8px;font-weight:700;text-decoration:none";
+        window.location.replace(checkoutUrl.href);
+        // If an in-app browser blocks automatic navigation, leave a direct
+        // same-tab link visible instead of trapping the customer on checkout.
+        setTimeout(() => {
+            if (document.visibilityState === "visible" && document.hasFocus()) {
+                message.textContent = "If PayChangu did not open automatically, use this secure link: ";
+                message.appendChild(payChanguLink);
+            }
+        }, 1800);
 
     } catch (error) {
         console.error("PayChangu checkout error:", error);
