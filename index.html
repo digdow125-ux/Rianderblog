@@ -2221,6 +2221,21 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:700px){.rb-customer-hero{padding:20px 16px}.rb-customer-lower-grid{grid-template-columns:1fr}#dashboard .customer-account-table th,#dashboard .customer-account-table td{padding:9px 10px}}
 </style>
 
+<style id="rianderblog-two-step-cart-checkout">
+#cart .paychangu-checkout{display:none!important}
+.cart-review-footer{margin-top:22px;padding:20px;border:1px solid #e3eaf1;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(16,33,62,.055)}
+.cart-review-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #edf0f4;color:#52647b}
+.cart-review-total strong{color:#173b63;font-size:clamp(20px,4vw,27px);font-weight:850}
+.cart-continue-button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:14px;padding:15px 18px;border-radius:10px;background:#f36b25;color:#fff;font-size:15px;font-weight:800}
+.cart-continue-button:disabled{opacity:.45;cursor:not-allowed}
+.checkout-page-heading{margin-bottom:18px;padding-bottom:17px;border-bottom:1px solid #e8edf2}
+.checkout-page-heading>button{margin-bottom:15px}
+.checkout-step-label{margin:0;color:#c16a25;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.checkout-page-heading h2{margin:7px 0;color:#173b63}
+.checkout-page-heading>p:last-child{margin:0;color:#718096;font-size:13px;line-height:1.6}
+#checkoutDetails .paychangu-checkout{margin-top:0}
+@media(max-width:600px){.cart-review-footer{padding:15px}.cart-continue-button{min-height:50px}}
+</style>
 </head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
@@ -2339,6 +2354,21 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
     <p id="inviteDiscountSummary" class="small-note" style="display:none"></p>
     <p id="cartNote"></p>
 
+    <div class="cart-review-footer">
+      <div class="cart-review-total"><span>Order total</span><strong id="cartReviewGrandTotal"></strong></div>
+      <p class="small-note">Review your products and quantities above. Delivery and payment details come next.</p>
+      <button id="continueToPurchaseButton" class="cart-continue-button" type="button" onclick="continueToPurchase()">Continue to purchase <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+
+  <section id="checkoutDetails" class="panel secondary-page" style="display:none">
+    <div class="checkout-page-heading">
+      <button type="button" class="secondary" onclick="showSection('cart')">← Back to shopping cart</button>
+      <p class="checkout-step-label">STEP 2 OF 3 · DELIVERY DETAILS</p>
+      <h2>Where should we deliver your order?</h2>
+      <p>Enter your contact and delivery information, then continue to secure payment.</p>
+    </div>
     <div class="paychangu-checkout">
       <div class="paychangu-heading">
         <div class="paychangu-lock">♙</div>
@@ -2375,7 +2405,6 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
       <p id="checkoutMessage" class="small-note" aria-live="polite"></p>
     </div>
   </section>
-
 
   <section id="currencySettings" class="currency-bar secondary-page" aria-label="Currency settings">
     <strong>🌍 Your shopping currency</strong>
@@ -5293,31 +5322,36 @@ function removeFromCart(id,colour='') {
 }
 
 function updateCart() {
-  document.getElementById("cartCount").textContent =
-    cart.reduce((sum,x) => sum + x.quantity,0);
-  const headerCount = document.getElementById("headerCartCount");
-  if (headerCount) headerCount.textContent = cart.reduce((sum,x) => sum + x.quantity,0);
+  const itemCount=cart.reduce((sum,x)=>sum+Number(x.quantity||0),0);
+  document.getElementById("cartCount").textContent=itemCount;
+  const headerCount=document.getElementById("headerCartCount");
+  if(headerCount)headerCount.textContent=itemCount;
 
-  const container = document.getElementById("cartItems");
-  const totalElement = document.getElementById("cartTotal");
-  const note = document.getElementById("cartNote");
+  const container=document.getElementById("cartItems");
+  const totalElement=document.getElementById("cartTotal");
+  const note=document.getElementById("cartNote");
+  const continueButton=document.getElementById("continueToPurchaseButton");
+  const reviewTotal=document.getElementById("cartReviewGrandTotal");
 
-  if (!cart.length) {
-    container.textContent = "Your cart is empty. Start shopping!";
-    totalElement.textContent = "";
-    note.textContent = "";
+  if(!cart.length){
+    container.textContent="Your cart is empty. Start shopping!";
+    totalElement.textContent="";
+    note.textContent="";
+    if(reviewTotal)reviewTotal.textContent="—";
+    if(continueButton)continueButton.disabled=true;
     return;
   }
+  if(continueButton)continueButton.disabled=false;
 
-  container.innerHTML = cart.map(item => `
+  container.innerHTML=cart.map(item=>`
     <div class="cart-item">
-      ${safeUrl(item.image_url) ? `<img src="${safeUrl(item.image_url)}" alt="">` : ""}
+      ${safeUrl(item.image_url)?`<img src="${safeUrl(item.image_url)}" alt="">`:""}
       <div class="cart-info">
         <strong>${escapeHTML(item.name)}</strong>
         <p>${escapeHTML(formatCustomerPrice(item.price,item.currency||'USD',item.service_fee_applies!==false))} <span class="small-note">(local display estimate)</span></p>
         <p>Minimum order: ${Number(item.minimum_order_quantity||1)} unit(s)</p>
         ${item.selected_colour?'<p>Colour: '+escapeHTML(item.selected_colour)+'</p>':''}
-        <p>Subtotal: ${escapeHTML(formatCustomerPrice(item.price * item.quantity,item.currency||'USD',item.service_fee_applies!==false))}</p>
+        <p>Subtotal: ${escapeHTML(formatCustomerPrice(item.price*item.quantity,item.currency||'USD',item.service_fee_applies!==false))}</p>
       </div>
       <button onclick="changeQuantity('${escapeHTML(item.id)}',-1,'${escapeHTML(item.selected_colour||'')}')">−</button>
       <strong>${item.quantity}</strong>
@@ -5326,14 +5360,11 @@ function updateCart() {
     </div>
   `).join("");
 
-  const totals = {};
-  cart.forEach(item => {
-    const c = item.currency || "USD";
-    totals[c] = (totals[c] || 0) + (item.price * item.quantity);
-  });
-
-  totalElement.textContent = "Cart total (display estimate): " +
-    Object.entries(totals).map(([c,v]) => formatPrice(v,c)).join(" + ");
+  const totals={};
+  cart.forEach(item=>{const c=(item.currency||"USD").toUpperCase();totals[c]=(totals[c]||0)+(Number(item.price)||0)*(Number(item.quantity)||0);});
+  const totalText=Object.entries(totals).map(([c,v])=>formatPrice(v,c)).join(" + ");
+  totalElement.textContent="Cart total (display estimate): "+totalText;
+  if(reviewTotal)reviewTotal.textContent=totalText;
 
   note.textContent =
     "Complete your order and payment securely on RIANDERBLOG. Use Messages to contact the supplier without leaving the website.";
@@ -5365,7 +5396,15 @@ async function loadCustomerWalletCredit(){
     return 0;
   }
 }
-async function startPayChanguCheckout() {
+async function continueToPurchase(){
+  if(!cart.length){alert("Your shopping cart is empty. Add products before continuing.");return;}
+  const currencies=[...new Set(cart.map(item=>(item.currency||"MWK").toUpperCase()))];
+  if(currencies.length!==1){alert("Please checkout products using one currency at a time.");return;}
+  const belowMinimum=cart.find(item=>Number(item.quantity)<Math.max(1,Number(item.minimum_order_quantity||1)));
+  if(belowMinimum){alert(belowMinimum.name+" requires a minimum order of "+Number(belowMinimum.minimum_order_quantity||1)+" unit(s).");return;}
+  showSection("checkoutDetails");
+}
+function startPayChanguCheckout() {
     const button = document.getElementById("payChanguButton");
     const message = document.getElementById("checkoutMessage");
 
