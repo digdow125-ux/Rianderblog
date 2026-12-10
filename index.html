@@ -5353,26 +5353,22 @@ function updateCart() {
   }
   if(continueButton)continueButton.disabled=false;
 
-  container.innerHTML=`
-    <div class="cart-table-wrap">
-      <table class="shopping-cart-table">
-        <thead><tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Subtotal</th><th>Action</th></tr></thead>
-        <tbody>${cart.map(item=>{
-          const itemId=escapeHTML(item.id);
-          const colour=escapeHTML(item.selected_colour||'');
-          const image=safeUrl(item.image_url);
-          const unitPrice=formatCustomerPrice(item.price,item.currency||'USD',item.service_fee_applies!==false);
-          const subtotal=formatCustomerPrice(item.price*item.quantity,item.currency||'USD',item.service_fee_applies!==false);
-          return `<tr>
-            <td><div class="cart-table-product">${image?`<img src="${image}" alt="">`:""}<div><strong>${escapeHTML(item.name)}</strong>${item.selected_colour?`<small>Colour: ${colour}</small>`:""}<small>Minimum order: ${Number(item.minimum_order_quantity||1)} unit(s)</small></div></div></td>
-            <td data-label="Unit price">${escapeHTML(unitPrice)}</td>
-            <td data-label="Quantity"><div class="cart-quantity-controls"><button type="button" aria-label="Decrease quantity" onclick="changeQuantity('${itemId}',-1,'${colour}')">−</button><strong>${Number(item.quantity)||0}</strong><button type="button" aria-label="Increase quantity" onclick="changeQuantity('${itemId}',1,'${colour}')">+</button></div></td>
-            <td data-label="Subtotal"><strong>${escapeHTML(subtotal)}</strong></td>
-            <td data-label="Action"><button type="button" class="remove" onclick="removeFromCart('${itemId}','${colour}')">Remove</button></td>
-          </tr>`;
-        }).join("")}</tbody>
-      </table>
-    </div>`;
+  let cartRows="";
+  cart.forEach(item=>{
+    const itemId=escapeHTML(item.id);
+    const colour=escapeHTML(item.selected_colour||"");
+    const image=safeUrl(item.image_url);
+    const unitPrice=escapeHTML(formatCustomerPrice(item.price,item.currency||"USD",item.service_fee_applies!==false));
+    const subtotal=escapeHTML(formatCustomerPrice(Number(item.price||0)*Number(item.quantity||0),item.currency||"USD",item.service_fee_applies!==false));
+    cartRows+='<tr>'+
+      '<td><div class="cart-table-product">'+(image?'<img src="'+image+'" alt="">':"")+'<div><strong>'+escapeHTML(item.name)+'</strong>'+(item.selected_colour?'<small>Colour: '+colour+'</small>':"")+'<small>Minimum order: '+Number(item.minimum_order_quantity||1)+' unit(s)</small></div></div></td>'+
+      '<td data-label="Unit price">'+unitPrice+'</td>'+
+      '<td data-label="Quantity"><div class="cart-quantity-controls"><button type="button" aria-label="Decrease quantity" onclick="changeQuantity(\\''+itemId+'\\',-1,\\''+colour+'\\')">−</button><strong>'+Number(item.quantity||0)+'</strong><button type="button" aria-label="Increase quantity" onclick="changeQuantity(\\''+itemId+'\\',1,\\''+colour+'\\')">+</button></div></td>'+
+      '<td data-label="Subtotal"><strong>'+subtotal+'</strong></td>'+
+      '<td data-label="Action"><button type="button" class="remove" onclick="removeFromCart(\\''+itemId+'\\',\\''+colour+'\\')">Remove</button></td>'+
+    '</tr>';
+  });
+  container.innerHTML='<div class="cart-table-wrap"><table class="shopping-cart-table"><thead><tr><th>Product</th><th>Unit price</th><th>Quantity</th><th>Subtotal</th><th>Action</th></tr></thead><tbody>'+cartRows+'</tbody></table></div>';
 
   const totals={};
   cart.forEach(item=>{const c=(item.currency||"USD").toUpperCase();totals[c]=(totals[c]||0)+(Number(item.price)||0)*(Number(item.quantity)||0);});
