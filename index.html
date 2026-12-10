@@ -5339,8 +5339,6 @@ async function startPayChanguCheckout() {
         updateCart();
 
         if(data.paid_by_wallet===true){
-            localStorage.setItem("rianderCart",JSON.stringify(cart));
-            updateCart();
             message.textContent="Order "+(data.order_number||"")+" placed successfully using your shopping credit. No PayChangu payment is due.";
             button.disabled=false;
             button.innerHTML="<span>Continue to secure payment</span><strong>→</strong>";
