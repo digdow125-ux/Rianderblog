@@ -2022,6 +2022,70 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:650px){#staffPanel .staff-member-avatar{width:42px;height:42px;flex-basis:42px;border-radius:14px}#adminPanel .rb-executive-chart-card{padding:14px}}
 </style>
 <meta name="google-adsense-account" content="ca-pub-3908425292893928">
+
+<style id="rianderblog-installed-app-desktop-layout">
+/* Installed RIANDERBLOG app: retain the desktop-style navigation and dashboard structure,
+   while allowing cards and content to fit narrow screens without browser zoom. */
+@media (display-mode: standalone) {
+  html, body { width:100%; min-width:320px; max-width:100%; overflow-x:hidden; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+  header .brand { flex:1 1 150px; min-width:0; }
+  header .header-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:center; gap:7px; }
+  nav {
+    display:flex !important; flex-direction:row !important; flex-wrap:wrap !important;
+    align-items:center !important; justify-content:flex-start !important;
+    gap:4px 8px; padding:7px 10px !important; overflow:visible !important;
+  }
+  nav .menu-toggle { display:none !important; }
+  nav .nav-links {
+    display:flex !important; flex:1 1 100%; flex-direction:row !important;
+    flex-wrap:wrap !important; align-items:center; justify-content:flex-start !important;
+    gap:2px 8px; width:100%; padding:4px 0 !important; overflow:visible !important;
+  }
+  nav .nav-links > a, nav .nav-links .nav-more > summary {
+    display:inline-flex; align-items:center; width:auto; white-space:nowrap;
+    padding:9px 8px !important; font-size:12px;
+  }
+  nav .nav-links .nav-more { position:relative; width:auto; }
+  nav .nav-links .nav-more-menu {
+    position:absolute !important; top:100%; left:0; right:auto; transform:none !important;
+    z-index:1200; min-width:210px; max-width:min(88vw,320px);
+    max-height:65vh; overflow-y:auto; margin:0;
+  }
+  main { width:100%; max-width:1280px; margin:0 auto; padding:clamp(12px,2vw,24px); }
+  .panel, .admin-box, .admin-workspace-panel { min-width:0; max-width:100%; }
+  .market-grid, .admin-stat-grid, .admin-quick-grid, .staff-task-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .benefits { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .admin-navigation, .admin-subnav {
+    display:flex; flex-wrap:nowrap !important; align-items:center; gap:6px;
+    max-width:100%; overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  }
+  .admin-navigation > *, .admin-subnav > * { flex:0 0 auto; }
+  .admin-table-scroll, .admin-table-wrap, .table-responsive, .rb-analytics-table-wrap {
+    width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  .admin-table-scroll table, .admin-table-wrap table, .table-responsive table,
+  .rb-analytics-table-wrap table { max-width:none; }
+  .admin-heading, .admin-overview-intro { flex-wrap:wrap; gap:10px; }
+  .customer-order-top, .customer-orders-heading { flex-wrap:wrap; }
+  input, select, textarea, button { max-width:100%; }
+}
+@media (display-mode: standalone) and (max-width:420px) {
+  main { padding:10px !important; }
+  .market-grid, .admin-stat-grid, .admin-quick-grid, .staff-task-grid,
+  .benefits, .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  .market-card { min-width:0; padding:11px; overflow-wrap:anywhere; }
+  .market-card h3 { font-size:clamp(15px,4vw,19px); overflow-wrap:anywhere; }
+  #adminPanel .admin-navigation button { padding:9px 10px; white-space:nowrap; }
+  .admin-tools, .admin-workspace-panel { min-width:0; }
+  .form-grid textarea { grid-column:1/-1; }
+}
+</style>
+
 </head>
 <body>
 <div class="topbar">A WORLD OF DISCOVERY • SHOP PRODUCTS FROM INTERNATIONAL SELLERS</div>
