@@ -3383,16 +3383,21 @@ async function loadAdminSupplierLedger(){
   if(!wallets.length){box.textContent='No supplier wallets have been created yet.';return;}
   const ids=wallets.map(w=>w.id),owners=[...new Set(wallets.map(w=>w.owner_id))];
   const [tr,sr]=await Promise.all([
-   db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_provider,source_reference,related_order_id,description,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(250),
+   db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_provider,source_reference,related_order_id,related_product_id,description,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(250),
    db.from('suppliers').select('user_id,business_name,company_name').in('user_id',owners)
   ]);
   if(tr.error)throw tr.error;if(sr.error)throw sr.error;
-  const wm=new Map(wallets.map(w=>[w.id,w])),sm=new Map((sr.data||[]).map(x=>[x.user_id,x]));
-  const rows=tr.data||[];
+  const rows=tr.data||[],productIds=[...new Set(rows.map(t=>t.related_product_id).filter(Boolean))],orderIds=[...new Set(rows.map(t=>t.related_order_id).filter(Boolean))];
+  const [pr,orr]=await Promise.all([
+   productIds.length?db.from('products').select('id,name').in('id',productIds):Promise.resolve({data:[],error:null}),
+   orderIds.length?db.from('orders').select('id,order_number').in('id',orderIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(pr.error)throw pr.error;if(orr.error)throw orr.error;
+  const wm=new Map(wallets.map(w=>[w.id,w])),sm=new Map((sr.data||[]).map(x=>[x.user_id,x])),pm=new Map((pr.data||[]).map(x=>[String(x.id),x.name])),om=new Map((orr.data||[]).map(x=>[x.id,x.order_number]));
   if(!rows.length){box.textContent='Supplier wallets exist, but no transactions have been recorded.';return;}
-  box.innerHTML='<div style="overflow-x:auto"><table class="admin-orders-table" style="min-width:900px"><thead><tr><th>Date</th><th>Supplier</th><th>Type</th><th>Amount</th><th>Status</th><th>Reference / order</th><th>Description</th></tr></thead><tbody>'+rows.map(t=>{
+  box.innerHTML='<div style="overflow-x:auto"><table class="admin-orders-table" style="min-width:1100px"><thead><tr><th>Date</th><th>Supplier</th><th>Product sold</th><th>Order</th><th>Type</th><th>Amount</th><th>Status</th><th>Reference</th><th>Description</th></tr></thead><tbody>'+rows.map(t=>{
    const w=wm.get(t.wallet_account_id)||{},sp=sm.get(w.owner_id)||{};
-   return '<tr><td>'+escapeHTML(new Date(t.created_at).toLocaleString())+'</td><td>'+escapeHTML(sp.business_name||sp.company_name||'Supplier account')+'</td><td>'+escapeHTML(t.transaction_type||t.entry_type||'Transaction')+'</td><td>'+escapeHTML(t.currency||w.currency||'')+' '+Number(t.amount||0).toFixed(2)+'</td><td>'+escapeHTML(t.status||'—')+'</td><td>'+escapeHTML(t.source_reference||t.related_order_id||'—')+'</td><td>'+escapeHTML(t.description||'—')+'</td></tr>';
+   return '<tr><td>'+escapeHTML(new Date(t.created_at).toLocaleString())+'</td><td>'+escapeHTML(sp.business_name||sp.company_name||'Supplier account')+'</td><td>'+escapeHTML(pm.get(String(t.related_product_id))||t.metadata?.product_name||'—')+'</td><td>'+escapeHTML(om.get(t.related_order_id)||t.related_order_id||'—')+'</td><td>'+escapeHTML(t.transaction_type||t.entry_type||'Transaction')+'</td><td>'+escapeHTML(t.currency||w.currency||'')+' '+Number(t.amount||0).toFixed(2)+'</td><td>'+escapeHTML(t.status||'—')+'</td><td>'+escapeHTML(t.source_reference||'—')+'</td><td>'+escapeHTML(t.description||'—')+'</td></tr>';
   }).join('')+'</tbody></table></div>';
  }catch(e){box.textContent='Could not load supplier ledger: '+e.message;}
 }
@@ -7088,15 +7093,23 @@ async function loadSupplierWallet(userId){
       transactionBox.textContent='Loading your transaction history...';
       if(!ids.length){ transactionBox.textContent='No supplier wallet transactions yet.'; if(summaryBox)summaryBox.innerHTML=''; }
       else{
-        const {data:transactions,error:txError}=await db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_provider,source_reference,description,related_order_id,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(200);
+        const {data:transactions,error:txError}=await db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_provider,source_reference,description,related_order_id,related_product_id,metadata,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(200);
         if(txError)throw txError;
         const rows=transactions||[];
+        const productIds=[...new Set(rows.map(tx=>tx.related_product_id).filter(Boolean))],orderIds=[...new Set(rows.map(tx=>tx.related_order_id).filter(Boolean))];
+        const [productsResult,ordersResult]=await Promise.all([
+          productIds.length?db.from('products').select('id,name').in('id',productIds):Promise.resolve({data:[],error:null}),
+          orderIds.length?db.from('orders').select('id,order_number').in('id',orderIds):Promise.resolve({data:[],error:null})
+        ]);
+        if(productsResult.error)throw productsResult.error;if(ordersResult.error)throw ordersResult.error;
+        const productNames=new Map((productsResult.data||[]).map(p=>[String(p.id),p.name]));
+        const orderNumbers=new Map((ordersResult.data||[]).map(o=>[o.id,o.order_number]));
         const credits=rows.filter(tx=>tx.entry_type==='credit'&&String(tx.status||'').toLowerCase()==='posted');
         const debits=rows.filter(tx=>tx.entry_type==='debit'&&String(tx.status||'').toLowerCase()==='posted');
         const total=items=>items.reduce((sum,tx)=>sum+Number(tx.amount||0),0);
         if(summaryBox)summaryBox.innerHTML='<div class="market-card"><p class="small-note">Posted credits</p><h3>'+credits.length+'</h3><p>'+(credits.length?escapeHTML(credits[0].currency):'')+' '+total(credits).toFixed(2)+'</p></div>'+'<div class="market-card"><p class="small-note">Posted debits</p><h3>'+debits.length+'</h3><p>'+(debits.length?escapeHTML(debits[0].currency):'')+' '+total(debits).toFixed(2)+'</p></div>'+'<div class="market-card"><p class="small-note">Records shown</p><h3>'+rows.length+'</h3><p class="small-note">Latest 200 transactions</p></div>';
         if(!rows.length)transactionBox.textContent='No transactions yet. Verified supplier earnings and wallet activity will appear here.';
-        else transactionBox.innerHTML='<table><thead><tr><th>Date</th><th>Transaction</th><th>Amount</th><th>Status</th><th>Reference / Details</th></tr></thead><tbody>'+rows.map(tx=>{const date=tx.created_at?new Date(tx.created_at).toLocaleString():'—';const sign=tx.entry_type==='debit'?'−':'+';const amount=sign+escapeHTML(tx.currency)+' '+Number(tx.amount||0).toFixed(2);const details=[tx.source_provider,tx.source_reference,tx.description,tx.related_order_id?'Order: '+tx.related_order_id:null].filter(Boolean).map(escapeHTML).join('<br>');return '<tr><td>'+escapeHTML(date)+'</td><td>'+escapeHTML(tx.transaction_type||tx.entry_type||'Wallet activity')+'</td><td><strong>'+amount+'</strong></td><td>'+escapeHTML(tx.status||'—')+'</td><td>'+(details||'—')+'</td></tr>';}).join('')+'</tbody></table>';
+        else transactionBox.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Product sold</th><th>Order</th><th>Transaction</th><th>Amount</th><th>Status</th><th>Reference / Details</th></tr></thead><tbody>'+rows.map(tx=>{const date=tx.created_at?new Date(tx.created_at).toLocaleString():'—';const sign=tx.entry_type==='debit'?'−':'+';const amount=sign+escapeHTML(tx.currency)+' '+Number(tx.amount||0).toFixed(2);const product=productNames.get(String(tx.related_product_id))||tx.metadata?.product_name||'—';const order=orderNumbers.get(tx.related_order_id)||tx.related_order_id||'—';const details=[tx.source_provider,tx.source_reference,tx.description].filter(Boolean).map(escapeHTML).join('<br>');return '<tr><td>'+escapeHTML(date)+'</td><td>'+escapeHTML(product)+'</td><td>'+escapeHTML(order)+'</td><td>'+escapeHTML(tx.transaction_type||tx.entry_type||'Wallet activity')+'</td><td><strong>'+amount+'</strong></td><td>'+escapeHTML(tx.status||'—')+'</td><td>'+(details||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
       }
     }
     (wallets||[]).forEach(w=>{
