@@ -5564,7 +5564,7 @@ async function showDashboard() {
     await loadReferralDashboard(user);
   }catch(error){status.textContent="Could not load your account.";details.textContent=error.message;}
 }
-async function customerConfirmOrderReceived(orderId){
+async async function customerConfirmOrderReceived(orderId){
   if(!confirm('Confirm that you have received all products in this order? Please continue only if you physically received them.'))return;
   try{
     const {data:{user},error:userError}=await db.auth.getUser();
