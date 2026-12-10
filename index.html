@@ -5521,6 +5521,26 @@ function orderItemDisplayName(value,maxLength=42){
  const name=String(value||'Product').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()||'Product';
  return name.length>maxLength?name.slice(0,maxLength-1).trimEnd()+'…':name;
 }
+async function resumeCustomerOrderPayment(orderId){
+  const button=document.getElementById("resume-payment-"+orderId);
+  const message=document.getElementById("resume-payment-message-"+orderId);
+  if(button){button.disabled=true;button.textContent="Reconnecting to PayChangu…";}
+  if(message)message.textContent="Preparing payment for your existing order…";
+  try{
+    const {data,error}=await db.functions.invoke("paychangu-checkout",{body:{existing_order_id:orderId}});
+    if(error)throw error;
+    if(!data?.success||!data.checkout_url)throw new Error(data?.error||"Payment could not be resumed.");
+    const url=new URL(data.checkout_url);
+    if(url.protocol!=="https:")throw new Error("The payment link is not secure.");
+    window.location.href=url.href;
+  }catch(e){
+    let msg=e?.message||"Network error. Please check your connection and try again.";
+    try{if(e?.context&&typeof e.context.json==="function"){const body=await e.context.clone().json();if(body?.error)msg=body.error;}}catch(_){}
+    if(message)message.textContent="Payment not opened: "+msg+" Your order is still saved. Try again from this same order.";
+    if(button){button.disabled=false;button.textContent="Continue Payment";}
+    console.error("Resume payment failed:",e);
+  }
+}
 function renderCustomerOrderTracking(order,updates){
   const status=order.order_status||'awaiting_payment';
   const steps=[
@@ -5547,6 +5567,7 @@ function renderCustomerOrderTracking(order,updates){
         <span class="customer-order-status ${status==='delivered'?'is-done':status==='cancelled'?'is-cancelled':''}">${escapeHTML(orderStatusLabel(status))}</span>
       </div>
       <div class="customer-order-items"><small>ITEMS ORDERED</small><strong>${escapeHTML((order.items||[]).map(item=>orderItemDisplayName(item.product_name)+' × '+Number(item.quantity||1)).join(', ')||'Item details unavailable')}</strong></div>
+      ${(order.payment_status!=='paid'&&status==='awaiting_payment')?'<div style="margin:14px 0;padding:14px;border:1px solid #f0d7a8;border-radius:10px;background:#fffaf0"><strong>Payment not completed</strong><p class="small-note">Your order is saved. Continue payment here to keep the same order number and items.</p><button id="resume-payment-'+order.id+'" class="primary" type="button" onclick="resumeCustomerOrderPayment(\''+order.id+'\')">Continue Payment</button><p id="resume-payment-message-'+order.id+'" class="small-note" role="status"></p></div>':''}
       <div class="customer-order-meta">
         <div><small>Order total</small><strong>${escapeHTML(order.currency||'')} ${escapeHTML(Number(order.total_amount||0).toFixed(2))}</strong></div>
         <div><small>Payment</small><strong>${escapeHTML(String(order.payment_status||'Unknown').replace(/_/g,' '))}</strong></div>
