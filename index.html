@@ -3465,8 +3465,8 @@ async function showSection(id){
       if(id==="externalAffiliateManagement"&&!owner){
         throw new Error('Affiliate management is available only to the main RIANDERBLOG owner.');
       }
-      if(id==="visitorAnalyticsPanel"&&!owner&&!staff&&!adminSupport){
-        throw new Error('Website analytics are available only to the owner, active Support Staff, and active Admin Support Staff.');
+      if(id==="visitorAnalyticsPanel"&&!owner){
+        throw new Error('Website analytics are available only to the main RIANDERBLOG owner.');
       }
     }catch(error){
       alert(error?.message||'Authorised access is required.');
