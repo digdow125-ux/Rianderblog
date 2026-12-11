@@ -5827,6 +5827,10 @@ async function signOut() {
     if(message)message.textContent=error.message;
     return;
   }
+  // A cart belongs to the signed-in account. Never carry it into another account.
+  localStorage.removeItem("rianderblog_cart");
+  cart = [];
+  if(typeof updateCart==="function")updateCart();
   sessionStorage.setItem("rianderblog_force_auth_entry","1");
   window.location.replace("./account.html?mode=signin");
 }
@@ -6094,6 +6098,13 @@ async function trackRianderUserPresence(user){
 let notificationChannel=null;
 db.auth.onAuthStateChange((event,session) => {
   const user=session?.user||null;
+  // Also clear the persisted cart whenever Supabase reports a signed-out state,
+  // including sign-outs initiated in another tab or from an expired session.
+  if(event==="SIGNED_OUT"){
+    localStorage.removeItem("rianderblog_cart");
+    cart = [];
+    if(typeof updateCart==="function")updateCart();
+  }
   if(user)trackRianderUserPresence(user);
   updateAccountExperience(user);
   if(user)claimPendingReferral();
