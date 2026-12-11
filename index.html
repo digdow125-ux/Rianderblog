@@ -8674,6 +8674,28 @@ document.addEventListener('DOMContentLoaded',function(){
 </style>
 
 <script>
+async function loadCommissionOrderDetails(orderIds){
+ const ids=[...new Set((orderIds||[]).filter(Boolean))];
+ if(!ids.length)return new Map();
+ const [ordersResult,itemsResult]=await Promise.all([
+  db.from('orders').select('id,order_number,order_status').in('id',ids),
+  db.from('order_items').select('id,order_id,product_name,quantity').in('order_id',ids)
+ ]);
+ if(ordersResult.error)throw ordersResult.error;if(itemsResult.error)throw itemsResult.error;
+ const items=itemsResult.data||[],itemIds=items.map(x=>x.id).filter(Boolean);
+ const fr=itemIds.length?await db.from('supplier_item_fulfilments').select('order_item_id,status').in('order_item_id',itemIds):{data:[],error:null};
+ if(fr.error)throw fr.error;
+ const fm=new Map((fr.data||[]).map(x=>[x.order_item_id,x.status])),byOrder=new Map();
+ items.forEach(item=>{if(!byOrder.has(item.order_id))byOrder.set(item.order_id,[]);byOrder.get(item.order_id).push(item);});
+ const labels={not_submitted:'Not shipped',shipped_submitted:'Shipment submitted',shipped_approved:'Shipped',delivered_submitted:'Delivery submitted for review',delivered_approved:'Delivered — awaiting customer confirmation',customer_confirmed:'Received and confirmed'};
+ return new Map((ordersResult.data||[]).map(order=>{
+  const list=byOrder.get(order.id)||[],statuses=list.map(item=>fm.get(item.id)).filter(Boolean);
+  const delivered=statuses.length>0&&statuses.every(st=>['delivered_approved','customer_confirmed'].includes(st));
+  const received=statuses.length>0&&statuses.every(st=>st==='customer_confirmed');
+  const delivery=received?'Received and confirmed':delivered?'Delivered — awaiting customer confirmation':statuses.length?statuses.map(st=>labels[st]||String(st).replaceAll('_',' ')).join(', '):(order.order_status||'Status unavailable').replaceAll('_',' ');
+  return [order.id,{order_number:order.order_number||order.id,product_text:list.map(item=>(item.product_name||'Product')+' × '+Number(item.quantity||1)).join(', ')||'Product details unavailable',delivery_status:delivery,order_status:order.order_status}];
+ }));
+}
 window.marketplaceAffiliateCommissionRows = [];
 window.marketplaceAffiliateCode = "";
 async function loadMarketplaceAffiliateDashboard(){
@@ -8694,7 +8716,8 @@ async function loadMarketplaceAffiliateDashboard(){
   }
   const {data:rows,error}=await db.from("affiliate_commissions").select("id,order_id,amount,currency,status,created_at,payout_reference").eq("affiliate_user_id",user.id).order("created_at",{ascending:false}).limit(500);
   if(error)throw error;
-  window.marketplaceAffiliateCommissionRows=rows||[];
+  const orderDetails=await loadCommissionOrderDetails((rows||[]).map(row=>row.order_id));
+  window.marketplaceAffiliateCommissionRows=(rows||[]).map(row=>({...row,...(orderDetails.get(row.order_id)||{})}));
   window.marketplaceAffiliateCode=affiliate.affiliate_code;
   renderMarketplaceAffiliateDashboard();
   await loadMarketplaceAffiliateWallet(user.id);
@@ -8712,12 +8735,13 @@ async function loadMarketplaceAffiliateWallet(userId){
   if(!ids.length){summary.innerHTML='<div class="rb-aff-empty">No affiliate wallet activity yet. Qualifying sales will create your wallet automatically.</div>';history.innerHTML='';return;}
   const [br,tr]=await Promise.all([
    db.from('wallet_balances').select('wallet_account_id,currency,available_balance,pending_balance').in('wallet_account_id',ids),
-   db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_reference,description,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(100)
+   db.from('wallet_transactions').select('id,wallet_account_id,transaction_type,entry_type,amount,currency,status,source_reference,description,related_order_id,related_product_id,metadata,created_at').in('wallet_account_id',ids).order('created_at',{ascending:false}).limit(100)
   ]);
   if(br.error)throw br.error;if(tr.error)throw tr.error;
   const balances=br.data||[],transactions=tr.data||[];
+  const transactionOrderDetails=await loadCommissionOrderDetails(transactions.map(tx=>tx.related_order_id));
   summary.innerHTML=balances.map(w=>'<div class="market-card"><p class="small-note">'+escapeHTML(w.currency)+' affiliate wallet</p><h3>'+escapeHTML(w.currency)+' '+Number(w.available_balance||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</h3><p class="small-note">Pending commissions: '+escapeHTML(w.currency)+' '+Number(w.pending_balance||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</p></div>').join('')||'<div class="rb-aff-empty">No wallet balance is available yet.</div>';
-  history.innerHTML=transactions.length?'<h4>Wallet transactions</h4><div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+transactions.map(tx=>'<tr><td>'+escapeHTML(tx.created_at?new Date(tx.created_at).toLocaleString():'—')+'</td><td>'+escapeHTML(tx.description||tx.transaction_type||'Wallet activity')+(tx.source_reference?'<small>'+escapeHTML(tx.source_reference)+'</small>':'')+'</td><td><strong>'+(tx.entry_type==='debit'?'−':'+')+escapeHTML(tx.currency)+' '+Number(tx.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td>'+escapeHTML(tx.status||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small-note">No wallet transactions yet.</p>';
+  history.innerHTML=transactions.length?'<h4>Wallet transactions</h4><div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Date</th><th>Product sold</th><th>Order</th><th>Delivery / receipt</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+transactions.map(tx=>{const detail=transactionOrderDetails.get(tx.related_order_id)||{};return '<tr><td>'+escapeHTML(tx.created_at?new Date(tx.created_at).toLocaleString():'—')+'</td><td>'+escapeHTML(detail.product_text||tx.metadata?.product_name||'—')+'</td><td>'+escapeHTML(detail.order_number||tx.related_order_id||tx.source_reference||'—')+'</td><td>'+escapeHTML(detail.delivery_status||'Not linked to an order')+'</td><td>'+escapeHTML(tx.description||tx.transaction_type||'Wallet activity')+(tx.source_reference?'<small>'+escapeHTML(tx.source_reference)+'</small>':'')+'</td><td><strong>'+(tx.entry_type==='debit'?'−':'+')+escapeHTML(tx.currency)+' '+Number(tx.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td>'+escapeHTML(tx.status||'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="small-note">No wallet transactions yet.</p>';
  }catch(e){summary.textContent='Could not load affiliate wallet: '+(e.message||e);history.innerHTML='';}
 }
 function renderMarketplaceAffiliateDashboard(){
@@ -8761,10 +8785,9 @@ function filterMarketplaceAffiliateRows(){
   return (status==="all"||s===status)&&(!q||String(x.order_id||"").toLowerCase().includes(q)||String(x.payout_reference||"").toLowerCase().includes(q));
  });
  if(!rows.length){target.innerHTML='<div class="rb-aff-empty">No commission records match this filter yet.</div>';return;}
- target.innerHTML='<div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Order reference</th><th>Commission earned</th><th>Status</th><th>Recorded</th><th>Payout reference</th></tr></thead><tbody>'+rows.map(x=>{
-  const status=String(x.status||"unknown").toLowerCase();
-  const cls=["pending","approved","paid","reversed"].includes(status)?status:"other";
-  return '<tr><td><strong>'+escapeHTML(String(x.order_id||"—").slice(0,12))+'</strong></td><td><strong>'+escapeHTML(x.currency||"MWK")+' '+Number(x.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td><span class="rb-aff-status '+cls+'">'+escapeHTML(status.replaceAll("_"," "))+'</span></td><td>'+escapeHTML(x.created_at?new Date(x.created_at).toLocaleString():"—")+'</td><td>'+escapeHTML(x.payout_reference||"—")+'</td></tr>';
+ target.innerHTML='<div class="admin-table-wrap"><table class="rb-aff-table"><thead><tr><th>Order reference</th><th>Product sold</th><th>Delivery / receipt</th><th>Commission earned</th><th>Status</th><th>Recorded</th><th>Payout reference</th></tr></thead><tbody>'+rows.map(x=>{
+  const status=String(x.status||"unknown").toLowerCase(),cls=["pending","approved","paid","reversed"].includes(status)?status:"other";
+  return '<tr><td><strong>'+escapeHTML(x.order_number||String(x.order_id||"—").slice(0,12))+'</strong></td><td>'+escapeHTML(x.product_text||"Product details unavailable")+'</td><td>'+escapeHTML(x.delivery_status||"Status unavailable")+'</td><td><strong>'+escapeHTML(x.currency||"MWK")+' '+Number(x.amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong></td><td><span class="rb-aff-status '+cls+'">'+escapeHTML(status.replaceAll("_"," "))+'</span></td><td>'+escapeHTML(x.created_at?new Date(x.created_at).toLocaleString():"—")+'</td><td>'+escapeHTML(x.payout_reference||"—")+'</td></tr>';
  }).join("")+'</tbody></table></div><p class="rb-aff-footnote">Showing '+rows.length+' record(s) from your latest 500 commission entries.</p>';
 }
 async function copyMarketplaceAffiliateLink(){
@@ -8783,7 +8806,19 @@ function exportMarketplaceAffiliateCommissions(){
  const csv=[["Order ID","Commission","Currency","Status","Recorded At","Payout Reference"],...rows.map(x=>[x.order_id,x.amount,x.currency,x.status,x.created_at,x.payout_reference])].map(r=>r.map(quote).join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="rianderblog-affiliate-commissions.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-async function loadMarketplaceAffiliateCommissionsAdmin(){const box=document.getElementById("marketplaceAffiliateAdminCommissions");if(!box)return;try{await adminGuard();box.textContent="Loading commissions…";const {data,error}=await db.from("affiliate_commissions").select("id,affiliate_user_id,order_id,amount,currency,status,payout_reference").order("created_at",{ascending:false}).limit(200);if(error)throw error;if(!data?.length){box.textContent="No affiliate commissions have been generated yet.";return;}box.innerHTML='<table><thead><tr><th>Affiliate</th><th>Order</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+escapeHTML(x.affiliate_user_id.slice(0,8))+'</td><td>'+escapeHTML(x.order_id.slice(0,8))+'</td><td>'+escapeHTML(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+(x.status==="pending"?'<button type="button" onclick="reviewMarketplaceAffiliateCommission(\''+x.id+'\',\'approved\')">Approve</button>':x.status==="approved"?'<button type="button" onclick="markMarketplaceAffiliateCommissionPaid(\''+x.id+'\')">Mark paid</button>':x.status==="paid"?escapeHTML(x.payout_reference||"Paid"):"—")+'</td></tr>').join("")+'</tbody></table>';}catch(e){box.textContent="Could not load affiliate commissions: "+(e.message||e);}}
+async function loadMarketplaceAffiliateCommissionsAdmin(){
+ const box=document.getElementById("marketplaceAffiliateAdminCommissions");if(!box)return;
+ try{
+  await adminGuard();box.textContent="Loading commissions…";
+  const {data,error}=await db.from("affiliate_commissions").select("id,affiliate_user_id,order_id,amount,currency,status,payout_reference,created_at").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;if(!data?.length){box.textContent="No affiliate commissions have been generated yet.";return;}
+  const orderDetails=await loadCommissionOrderDetails(data.map(x=>x.order_id));
+  box.innerHTML='<div class="admin-table-wrap"><table class="admin-orders-table" style="min-width:1050px"><thead><tr><th>Affiliate</th><th>Order</th><th>Product sold</th><th>Delivery / receipt</th><th>Commission</th><th>Status</th><th>Recorded</th><th>Action</th></tr></thead><tbody>'+data.map(x=>{
+   const detail=orderDetails.get(x.order_id)||{};
+   return '<tr><td>'+escapeHTML(x.affiliate_user_id.slice(0,8))+'</td><td>'+escapeHTML(detail.order_number||x.order_id.slice(0,8))+'</td><td>'+escapeHTML(detail.product_text||"Product details unavailable")+'</td><td>'+escapeHTML(detail.delivery_status||"Status unavailable")+'</td><td>'+escapeHTML(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td>'+escapeHTML(x.status)+'</td><td>'+escapeHTML(x.created_at?new Date(x.created_at).toLocaleString():"—")+'</td><td>'+(x.status==="pending"?'<button type="button" onclick="reviewMarketplaceAffiliateCommission(\\''+x.id+'\\',\\'approved\\')">Approve</button>':x.status==="approved"?'<button type="button" onclick="markMarketplaceAffiliateCommissionPaid(\\''+x.id+'\\')">Mark paid</button>':x.status==="paid"?escapeHTML(x.payout_reference||"Paid"):"—")+'</td></tr>';
+  }).join('')+'</tbody></table></div>';
+ }catch(e){box.textContent="Could not load affiliate commissions: "+(e.message||e);}
+}
 async function reviewMarketplaceAffiliateCommission(id,status){try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:status,reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","pending");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not approve commission.");}}
 async function markMarketplaceAffiliateCommissionPaid(id){const reference=prompt("Enter the Airtel Money, TNM Mpamba or bank payout reference:");if(!reference||!reference.trim())return;try{await adminGuard();const {error}=await db.from("affiliate_commissions").update({status:"paid",payout_reference:reference.trim(),reviewed_at:new Date().toISOString()}).eq("id",id).eq("status","approved");if(error)throw error;await loadMarketplaceAffiliateCommissionsAdmin();}catch(e){alert(e.message||"Could not record affiliate payout.");}}
 if(location.hash==="#myAffiliateDashboard"){showSection("myAffiliateDashboard");loadMarketplaceAffiliateDashboard();}
