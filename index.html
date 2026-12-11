@@ -75,6 +75,10 @@ var STAFF_LABELS = window.STAFF_LABELS;
    Authentication is requested only when a customer starts an account-required action. */
 (function(){
  const params=new URLSearchParams(window.location.search);
+ if(sessionStorage.getItem("rianderblog_force_auth_entry")==="1"&&!params.has("auth_callback")){
+  window.location.replace("./account.html?mode=signin");
+  return;
+ }
  const entryAffiliateCode=params.get("aff");
  if(entryAffiliateCode)localStorage.setItem("riander_marketplace_affiliate_code",entryAffiliateCode.toUpperCase().trim());
  const client=window.__rianderEntryClient=window.supabase.createClient("https://yymdyxlbdgbrgrykdspx.supabase.co","sb_publishable_S13gp2eIUUUiT3AP21YQKw_jt4U_wUn",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-yymdyxlbdgbrgrykdspx-auth-token"}});
@@ -84,6 +88,7 @@ var STAFF_LABELS = window.STAFF_LABELS;
    const pending=localStorage.getItem("rianderblog_onboarding_pending")==="1";
    const next=localStorage.getItem("rianderblog_auth_next");
    if(data?.session){
+    sessionStorage.removeItem("rianderblog_force_auth_entry");
     const earlyAffiliateCode=new URLSearchParams(location.search).get("aff");
     if(earlyAffiliateCode)localStorage.setItem("riander_marketplace_affiliate_code",earlyAffiliateCode.toUpperCase().trim());
     const supplierConsentAt=localStorage.getItem("rianderblog_supplier_consent_pending");
@@ -5817,15 +5822,13 @@ async function signInWithGoogle() {
 
 async function signOut() {
   const {error} = await db.auth.signOut();
-
-  document.getElementById("message").textContent =
-    error ? error.message : "You are signed out.";
-
-  if(!error){
-    updateAccountExperience(null);
-    showSection("products");
+  if(error){
+    const message=document.getElementById("message");
+    if(message)message.textContent=error.message;
+    return;
   }
-  await showDashboard();
+  sessionStorage.setItem("rianderblog_force_auth_entry","1");
+  window.location.replace("./account.html?mode=signin");
 }
 
 function orderStatusLabel(status){
