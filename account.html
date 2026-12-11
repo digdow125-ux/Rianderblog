@@ -185,6 +185,7 @@ function setMode(value){
  say(signup?"Choose Customer, Supplier or Affiliate, then register for free.":signin?"Choose your account type, then sign in.":"Enter your new password and confirm it.");
 }
 function destination(){
+ sessionStorage.removeItem("rianderblog_force_auth_entry");
  const next=params.get("next")||localStorage.getItem("rianderblog_auth_next")||"home";
  if(localStorage.getItem("rianderblog_onboarding_pending")==="1"){location.replace("./welcome.html");return;}
  localStorage.removeItem("rianderblog_auth_next");
