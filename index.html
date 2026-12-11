@@ -3213,7 +3213,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 
 </section>
  
-        <p class="small-note admin-only" hidden style="display:none" aria-hidden="true">Affiliate network management, website visitor analytics and staff assignment controls remain owner-only.</p>
+        <p id="ownerOnlyToolsNote" class="small-note admin-only" hidden style="display:none" aria-hidden="true">Affiliate network management, website visitor analytics and staff assignment controls remain owner-only.</p>
     </div>
   </div>
 
@@ -3570,6 +3570,8 @@ async function updateAdminVisibility(user) {
   if(visitorNotePending)visitorNotePending.style.display='none';
 
   const owner=!!user&&user.id===ADMIN_USER_ID;
+  const ownerOnlyNote=document.getElementById("ownerOnlyToolsNote");
+  if(ownerOnlyNote){ownerOnlyNote.hidden=!owner;ownerOnlyNote.style.setProperty("display",owner?"block":"none","important");ownerOnlyNote.setAttribute("aria-hidden",owner?"false":"true");}
   let staff=null,hasHubTask=false,adminSupport=null;
   if(user&&!owner){
     const [sr,ar]=await Promise.all([
