@@ -1426,6 +1426,17 @@ nav{background:linear-gradient(105deg,#102b4b,#173b63);min-height:58px}
   .panel.secondary-page,#dashboard.panel,#staffPanel.panel,#adminPanel.admin-box { padding:14px; }
 }
 
+
+/* Notification selection and bulk deletion */
+.notification-bulk-actions{position:sticky;top:47px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#f7f9fc;border-bottom:1px solid #e4e9f0;font-size:11px}
+.notification-bulk-actions label{display:flex;align-items:center;gap:6px;font-weight:700;color:#34465d}
+.notification-bulk-actions input{width:16px;height:16px;accent-color:#173f68}
+.notification-bulk-actions span{margin-left:auto;color:#748195}
+.notification-bulk-actions button{padding:7px 10px;border-radius:7px;background:#a83232;color:#fff;font-size:11px;font-weight:800}
+.notification-bulk-actions button:disabled{opacity:.45;cursor:not-allowed}
+.notification-row{display:flex;align-items:stretch;gap:7px;padding:4px 8px;border-bottom:1px solid #edf0f4}
+.notification-select{flex:0 0 17px;width:17px;height:17px;align-self:center;margin:0 2px;accent-color:#173f68;cursor:pointer}
+.notification-row .notification-item{flex:1;min-width:0;border:0;border-radius:7px}
 </style>
 <style>.staff-permission-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:14px 0}.staff-permission-grid label{padding:10px;border:1px solid #e5e8ee;border-radius:9px;font-size:13px}.staff-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}.staff-task-grid .admin-tools{padding:15px;border:1px solid #e5e8ee;border-radius:12px;background:#fff}.staff-task-row{padding:11px 0;border-bottom:1px solid #edf0f4;font-size:13px}.staff-task-row small{display:block;color:#748397;margin:4px 0 8px}.staff-task-row button,.staff-member button{padding:7px 10px;border:0;border-radius:7px;font-weight:700;margin-right:5px}.staff-member{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f4;flex-wrap:wrap}.staff-member small{display:block;color:#748397}</style>
 <style id="clear-in-page-panels">
@@ -6336,6 +6347,35 @@ async function startNotifications(user){
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:'recipient_user_id=eq.'+user.id},()=>loadNotifications())
     .subscribe();
 }
+async function updateNotificationSelectionUI(){
+  const list=document.getElementById('notificationList');
+  if(!list)return;
+  const selected=list.querySelectorAll('.notification-select:checked').length;
+  const total=list.querySelectorAll('.notification-select').length;
+  const count=list.querySelector('[data-notification-selected-count]');
+  const del=list.querySelector('[data-delete-selected-notifications]');
+  const all=list.querySelector('[data-select-all-notifications]');
+  if(count)count.textContent=selected+' selected';
+  if(del){del.disabled=selected===0;del.textContent=selected?'Delete selected ('+selected+')':'Delete selected';}
+  if(all){all.checked=total>0&&selected===total;all.indeterminate=selected>0&&selected<total;}
+}
+async function deleteSelectedNotifications(){
+  const list=document.getElementById('notificationList');
+  if(!list)return;
+  const ids=[...list.querySelectorAll('.notification-select:checked')].map(input=>input.value).filter(Boolean);
+  if(!ids.length){alert('Select at least one notification to delete.');return;}
+  if(!confirm('Delete '+ids.length+' selected notification'+(ids.length===1?'':'s')+'? This cannot be undone.'))return;
+  try{
+    const {data:{user}}=await db.auth.getUser();
+    if(!user)throw new Error('Please sign in again.');
+    const {data,error}=await db.from('notifications').delete().eq('recipient_user_id',user.id).in('id',ids).select('id');
+    if(error)throw error;
+    if(!data?.length)throw new Error('No notifications were deleted. Refresh and try again.');
+    await loadNotifications();
+  }catch(error){
+    alert('Could not delete selected notifications: '+(error?.message||String(error)));
+  }
+}
 async function loadNotifications(){
   const list=document.getElementById('notificationList');
   const count=document.getElementById('notificationCount');
@@ -6364,10 +6404,19 @@ async function loadNotifications(){
   });
   if(count){count.textContent=unread>99?'99+':String(unread);count.style.display=unread?'block':'none';}
   if(!rows.length){list.innerHTML='<p class="notification-empty">You are all caught up. New updates will appear here.</p>';return;}
-  list.innerHTML=rows.map(n=>{
-    const date=new Date(n.created_at).toLocaleString();
-    return '<button type="button" class="notification-item '+(n.is_read?'':'unread')+'" data-notification-id="'+escapeHTML(n.id)+'" data-target-section="'+escapeHTML(n.target_section||'dashboard')+'" data-notification-type="'+escapeHTML(n.notification_type||'')+'"><strong>'+escapeHTML(n.title)+'</strong><span>'+escapeHTML(n.body||'')+'</span><small>'+escapeHTML(date)+(n.task_status?' · TASK '+escapeHTML(n.task_status.toUpperCase()):'')+(n.is_read?'':' · New')+'</small></button>';
-  }).join('');
+  list.innerHTML='<div class="notification-bulk-actions"><label><input type="checkbox" data-select-all-notifications> Select all</label><span data-notification-selected-count>0 selected</span><button type="button" data-delete-selected-notifications disabled>Delete selected</button></div>'+
+    rows.map(n=>{
+      const date=new Date(n.created_at).toLocaleString();
+      const id=escapeHTML(n.id);
+      return '<div class="notification-row"><input class="notification-select" type="checkbox" value="'+id+'" aria-label="Select notification: '+escapeHTML(n.title)+'"><button type="button" class="notification-item '+(n.is_read?'':'unread')+'" data-notification-id="'+id+'" data-target-section="'+escapeHTML(n.target_section||'dashboard')+'" data-notification-type="'+escapeHTML(n.notification_type||'')+'"><strong>'+escapeHTML(n.title)+'</strong><span>'+escapeHTML(n.body||'')+'</span><small>'+escapeHTML(date)+(n.task_status?' · TASK '+escapeHTML(n.task_status.toUpperCase()):'')+(n.is_read?'':' · New')+'</small></button></div>';
+    }).join('');
+  const selectAll=list.querySelector('[data-select-all-notifications]');
+  selectAll?.addEventListener('change',()=>{
+    list.querySelectorAll('.notification-select').forEach(input=>input.checked=selectAll.checked);
+    updateNotificationSelectionUI();
+  });
+  list.querySelectorAll('.notification-select').forEach(input=>input.addEventListener('change',updateNotificationSelectionUI));
+  list.querySelector('[data-delete-selected-notifications]')?.addEventListener('click',deleteSelectedNotifications);
   list.querySelectorAll('[data-notification-id]').forEach(button=>button.addEventListener('click',async()=>{
     const id=button.dataset.notificationId;
     const allowed=['dashboard','adminPanel','adminOrders','adminSuppliers','adminApplications','adminSupport','messages','suppliers','affiliates','orderTracking','cart','products','staffPanel'];
@@ -6402,6 +6451,7 @@ async function loadNotifications(){
       if(target==='orderTracking'&&typeof showCustomerOrderTracking==='function')showCustomerOrderTracking();
     }
   }));
+  await updateNotificationSelectionUI();
 }
 document.addEventListener('click',event=>{
   const panel=document.getElementById('notificationPanel');
