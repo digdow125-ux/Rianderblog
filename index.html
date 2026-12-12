@@ -71,14 +71,9 @@ var STAFF_LABELS = window.STAFF_LABELS;
 <!-- Supabase JS v2 browser UMD bundle. The official CDN entry exposes window.supabase.createClient. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
 <script>
-/* Public entry routing: keep the marketplace homepage visible on normal visits and refreshes.
-   Authentication is requested only when a customer starts an account-required action. */
+/* Members-only storefront entry: visitors must register or sign in before any catalogue content is shown. */
 (function(){
  const params=new URLSearchParams(window.location.search);
- if(sessionStorage.getItem("rianderblog_force_auth_entry")==="1"&&!params.has("auth_callback")){
-  window.location.replace("./account.html?mode=signin");
-  return;
- }
  const entryAffiliateCode=params.get("aff");
  if(entryAffiliateCode)localStorage.setItem("riander_marketplace_affiliate_code",entryAffiliateCode.toUpperCase().trim());
  const client=window.__rianderEntryClient=window.supabase.createClient("https://yymdyxlbdgbrgrykdspx.supabase.co","sb_publishable_S13gp2eIUUUiT3AP21YQKw_jt4U_wUn",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-yymdyxlbdgbrgrykdspx-auth-token"}});
@@ -107,10 +102,25 @@ var STAFF_LABELS = window.STAFF_LABELS;
   }).catch(async error=>{console.error("RIANDERBLOG authentication callback:",error);localStorage.removeItem("rianderblog_supplier_consent_pending");try{await client.auth.signOut();}catch(signOutError){console.warn("Could not clear incomplete authentication:",signOutError);}window.location.replace("./account.html?mode=signin");});
   return;
  }
- /* Product referral links and normal homepage visits remain on the requested page. */
+ document.documentElement.classList.add("rb-auth-check");
+ client.auth.getSession().then(({data,error})=>{
+  if(error)throw error;
+  if(!data?.session){
+   const next=window.location.hash==="#cart"?"checkout":"home";
+   localStorage.setItem("rianderblog_auth_next",next);
+   window.location.replace("./account.html?mode=signup&next="+encodeURIComponent(next));
+   return;
+  }
+  sessionStorage.removeItem("rianderblog_force_auth_entry");
+  document.documentElement.classList.remove("rb-auth-check");
+ }).catch(error=>{
+  console.error("RIANDERBLOG entry authentication check:",error);
+  window.location.replace("./account.html?mode=signin");
+ });
 })();
 </script>
   <style>
+html.rb-auth-check body{visibility:hidden!important}
 :root{
   --navy:#10213e;--navy2:#1a3154;--gold:#d6ad55;--gold-dark:#ad812e;
   --ink:#263244;--muted:#687589;--paper:#f5f6f9;--line:#e5e8ee;--white:#fff;
