@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10213e"><meta name="robots" content="noindex,nofollow">
-<title>Sign in or create an account | RIANDERBLOG</title>
+<title>Create an account or sign in | RIANDERBLOG</title>
 <link rel="icon" href="./app-icon.svg" type="image/svg+xml">
 <style>
 :root{--navy:#10213e;--navy2:#1a3154;--gold:#d6ad55;--ink:#263244;--muted:#718095;--paper:#f4f6fa}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eef2f8,#f8f9fb);font-family:Arial,Helvetica,sans-serif;color:var(--ink);display:grid;place-items:center;padding:22px}
-.wrap{width:min(960px,100%);background:#fff;border:1px solid #e2e7ef;border-radius:22px;overflow:hidden;box-shadow:0 22px 65px rgba(16,33,62,.12)}
+.wrap{width:min(520px,100%);background:#fff;border:1px solid #e2e7ef;border-radius:22px;overflow:hidden;box-shadow:0 22px 65px rgba(16,33,62,.12)}
 .top{padding:30px;background:linear-gradient(115deg,#0c1a31,#203d64);color:#fff;display:flex;align-items:center;gap:16px}
 .logo{width:58px;height:58px;border:2px solid var(--gold);border-radius:15px;display:grid;place-items:center;color:var(--gold);font-size:31px;font-weight:900;flex:none}
 .kicker{font-size:11px;letter-spacing:2px;color:#e5c77e;font-weight:800}.top h1{font-size:clamp(24px,4vw,34px);margin:7px 0}.top p{margin:0;color:#d5deea;line-height:1.55;font-size:14px}
-.body{display:grid;grid-template-columns:1fr minmax(290px,390px);gap:34px;padding:30px}
+.body{display:block;max-width:500px;margin:0 auto;padding:24px}
 .benefits h2{margin:4px 0 22px;color:var(--navy)}.benefit{display:flex;gap:12px;margin:19px 0;line-height:1.45}.tick{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f5eddd;color:#9a712a;font-weight:900;flex:none}.benefit strong,.benefit small{display:block}.benefit small{color:var(--muted);font-size:13px;margin-top:4px}.free{margin-top:25px;color:#9a712a;font-weight:700;font-size:13px}
 .form{padding:22px;border:1px solid #e5e8ee;border-radius:15px;background:#fbfcfe}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#edf1f6;border-radius:9px;margin-bottom:20px}
@@ -49,7 +49,7 @@ input{width:100%;padding:13px;border:1px solid #dce2ea;border-radius:8px;font-si
 .email-spam-note strong{display:block;margin-bottom:4px;color:#50370d;font-size:13px}
 .email-spam-note[hidden]{display:none}
 .back{display:block;text-align:center;color:#647187;text-decoration:none;font-size:12px;margin-top:18px}
-@media(max-width:700px){.body{grid-template-columns:1fr;padding:20px;gap:12px}.top{padding:23px}.benefits h2{margin-bottom:12px}.benefit{margin:12px 0}.free{margin-top:14px}}
+@media(max-width:700px){.body{display:block;padding:20px}.top{padding:23px}.benefits h2{margin-bottom:12px}.benefit{margin:12px 0}.free{margin-top:14px}}
 
 /* Tablet and compact-screen layout tuning */
 @media(max-width:900px){
@@ -68,7 +68,7 @@ input{width:100%;padding:13px;border:1px solid #dce2ea;border-radius:8px;font-si
  .kicker{font-size:9px;letter-spacing:1.3px}
  .top h1{font-size:clamp(21px,6vw,28px);line-height:1.15}
  .top p{font-size:13px}
- .body{display:flex;flex-direction:column;padding:14px;gap:12px}
+ .body{display:block;padding:14px}
  .benefits{display:block}
  .benefits h2{font-size:19px;margin:2px 0 12px}
  .benefit{margin:10px 0}
@@ -82,14 +82,8 @@ input{width:100%;padding:13px;border:1px solid #dce2ea;border-radius:8px;font-si
 </head>
 <body>
 <div class="wrap">
- <header class="top"><div class="logo">R</div><div><div class="kicker">RIANDERBLOG MARKETPLACE</div><h1>Your shopping journey starts here.</h1><p>Create your free account or sign in to manage orders, contact suppliers and pay securely.</p></div></header>
+ <header class="top"><div class="logo">R</div><div><div class="kicker">RIANDERBLOG MARKETPLACE</div><h1>Create your account</h1><p>Register or sign in to continue to RIANDERBLOG Marketplace.</p></div></header>
  <main class="body">
-  <section class="benefits"><h2>One account. A simpler way to shop.</h2>
-   <div class="benefit"><span class="tick">✓</span><div><strong>Keep your orders together</strong><small>View your purchases and follow delivery updates from your dashboard.</small></div></div>
-   <div class="benefit"><span class="tick">✓</span><div><strong>Connect with suppliers</strong><small>Ask product questions and get help before ordering.</small></div></div>
-   <div class="benefit"><span class="tick">✓</span><div><strong>Checkout securely</strong><small>Enter delivery details and complete eligible payments through PayChangu.</small></div></div>
-   <p class="free">Creating an account is free.</p>
-  </section>
   <section class="form">
    <h2 id="formHeading" style="margin:0 0 14px;color:var(--navy);font-size:20px">Register for a free account</h2>
    <div class="tabs"><button id="signinTab" type="button" onclick="setMode('signin')">Sign in</button><button id="signupTab" type="button" onclick="setMode('signup')">Register / Create account</button></div>
@@ -123,7 +117,7 @@ input{width:100%;padding:13px;border:1px solid #dce2ea;border-radius:8px;font-si
     <strong>📩 Important: Check your email after registering</strong>
     We will send you a confirmation link. Check your Inbox first. If you don't see it, check your Spam/Junk folder and Promotions. If it is in Spam, mark it as “Not spam”, then open the confirmation link.
    </aside>
-   <p class="back">After you register or sign in, you can browse the marketplace and open product links.</p>
+   <a class="back" href="./how-to-order.html">← Back to How to Order</a>
   </section>
  </main>
 </div>
