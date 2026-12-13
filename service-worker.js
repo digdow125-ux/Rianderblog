@@ -5,7 +5,7 @@ self.options = {
 self.lary = ""
 importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
 
-const CACHE_NAME = "rianderblog-app-v42";
+const CACHE_NAME = "rianderblog-app-v43";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg", "./account.html", "./how-to-order.html", "./welcome.html"];
 
 self.addEventListener("install", event => {
