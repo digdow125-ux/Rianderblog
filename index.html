@@ -2519,7 +2519,7 @@ pre,code{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
   <section id="products">
     <div class="section-head"><div><h2>Explore our products</h2><p>Choose a product to view its full details.</p></div></div>
     <div class="market-intro"><strong>Find what you love</strong><span class="market-promise">Great finds • Global sellers • New discoveries</span></div>
-    <input class="search" id="search" placeholder="Search products, brands and categories..." aria-label="Search products">
+    <input class="search" id="search" type="search" name="marketplace-product-search" placeholder="Search products, brands and categories..." aria-label="Search products" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="">
     <div class="categories">
       <button class="active" onclick="filterCategory('All',this)">All products</button>
       <button onclick="filterCategory('Electronics',this)">Electronics</button>
@@ -6201,6 +6201,8 @@ async function submitAccountForm(){
 }
 function updateAccountExperience(user){
   const signedIn=!!user;
+  // Never carry an email/autofill value into the product catalogue search after login.
+  if(signedIn){const productSearch=document.getElementById("search");if(productSearch)productSearch.value="";}
   const cartGuestAuthPrompt=document.getElementById("cartGuestAuthPrompt");
   if(cartGuestAuthPrompt)cartGuestAuthPrompt.style.display=signedIn?"none":"block";
   const myAccountLink=document.getElementById('navMyAccount');
