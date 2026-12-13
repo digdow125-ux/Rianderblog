@@ -17,7 +17,23 @@ body{margin:0;padding:18px;background:linear-gradient(145deg,#eef2f8,#f8f9fb);fo
 .kicker{color:#e5c77e;font-size:10px;font-weight:800;letter-spacing:2px}
 h1{font-size:clamp(24px,5vw,34px);margin:7px 0 5px;line-height:1.15}
 .hero p{margin:0;color:#d5deea;font-size:14px;line-height:1.55}
-.content{padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:clamp(22px,3vw,42px);align-items:start}\n.overview{padding:8px 4px}\n.overview h2{margin:4px 0 22px;color:var(--navy);font-size:clamp(23px,2.3vw,30px);line-height:1.2}\n.benefit{display:flex;gap:12px;margin:22px 0;line-height:1.45}\n.tick{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f7f0e2;color:#916c2c;font-weight:900}\n.benefit strong,.benefit small{display:block}\n.benefit small{margin-top:5px;color:var(--muted);font-size:13px;line-height:1.5}\n.free{margin-top:28px;color:#916c2c;font-size:13px;font-weight:800}\n.guide{min-width:0}
+.content{padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:clamp(22px,3vw,42px);align-items:start}
+.overview{padding:8px 4px}
+.overview h2{margin:4px 0 22px;color:var(--navy);font-size:clamp(23px,2.3vw,30px);line-height:1.2}
+.benefit{display:flex;gap:12px;margin:22px 0;line-height:1.45}
+.tick{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f7f0e2;color:#916c2c;font-weight:900}
+.benefit strong,.benefit small{display:block}
+.benefit small{margin-top:5px;color:var(--muted);font-size:13px;line-height:1.5}
+.free{margin-top:28px;color:#916c2c;font-size:13px;font-weight:800}
+.guide{min-width:0}
+.overview{padding:8px 4px}
+.overview h2{margin:4px 0 22px;color:var(--navy);font-size:clamp(23px,2.3vw,30px);line-height:1.2}
+.benefit{display:flex;gap:12px;margin:22px 0;line-height:1.45}
+.tick{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f7f0e2;color:#916c2c;font-weight:900}
+.benefit strong,.benefit small{display:block}
+.benefit small{margin-top:5px;color:var(--muted);font-size:13px;line-height:1.5}
+.free{margin-top:28px;color:#916c2c;font-size:13px;font-weight:800}
+.guide{min-width:0}
 .intro{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.65}
 .steps{display:grid;gap:13px}
 .step{display:grid;grid-template-columns:42px 1fr;gap:13px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#fff}
@@ -33,13 +49,24 @@ h1{font-size:clamp(24px,5vw,34px);margin:7px 0 5px;line-height:1.15}
 .btn-primary{background:var(--navy);color:white}
 .btn-secondary{background:#fff;border:1px solid #d9e0e9;color:var(--navy)}
 .footer{text-align:center;padding:0 18px 22px;color:#8a94a3;font-size:11px}
-@media(max-width:900px){.content{grid-template-columns:1fr;gap:18px}.overview{padding:0}.benefit{margin:14px 0}.free{margin-top:18px}}\n@media(max-width:900px){.content{grid-template-columns:1fr;gap:18px}.overview{padding:0}.benefit{margin:14px 0}.free{margin-top:18px}}\n@media(max-width:480px){body{padding:8px}.shell{border-radius:14px}.hero{padding:20px 16px;gap:12px}.logo{width:44px;height:44px;font-size:24px;border-radius:11px}.kicker{font-size:9px;letter-spacing:1.4px}.hero p{font-size:12px}.content{padding:16px}.step{grid-template-columns:34px 1fr;padding:12px;gap:10px}.number{width:32px;height:32px;border-radius:10px}.step h2{font-size:14px}.step p{font-size:12px}.buttons{grid-template-columns:1fr}.btn{min-height:46px}}
+@media(max-width:900px){.content{grid-template-columns:1fr;gap:18px}.overview{padding:0}.benefit{margin:14px 0}.free{margin-top:18px}}
+@media(max-width:900px){.content{grid-template-columns:1fr;gap:18px}.overview{padding:0}.benefit{margin:14px 0}.free{margin-top:18px}}
+@media(max-width:900px){.content{grid-template-columns:1fr;gap:18px}.overview{padding:0}.benefit{margin:14px 0}.free{margin-top:18px}}
+@media(max-width:480px){body{padding:8px}.shell{border-radius:14px}.hero{padding:20px 16px;gap:12px}.logo{width:44px;height:44px;font-size:24px;border-radius:11px}.kicker{font-size:9px;letter-spacing:1.4px}.hero p{font-size:12px}.content{padding:16px}.step{grid-template-columns:34px 1fr;padding:12px;gap:10px}.number{width:32px;height:32px;border-radius:10px}.step h2{font-size:14px}.step p{font-size:12px}.buttons{grid-template-columns:1fr}.btn{min-height:46px}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header class="hero"><div class="logo">R</div><div><div class="kicker">RIANDERBLOG MARKETPLACE</div><h1>How to Order</h1><p>A simple guide to shopping and receiving your products.</p></div></header>
 <section class="content">
+<div class="overview">
+<h2>One account. A simpler way to shop.</h2>
+<div class="benefit"><span class="tick">✓</span><span><strong>Keep your orders together</strong><small>View your purchases and follow delivery updates from your dashboard.</small></span></div>
+<div class="benefit"><span class="tick">✓</span><span><strong>Connect with suppliers</strong><small>Ask product questions and get help before ordering.</small></span></div>
+<div class="benefit"><span class="tick">✓</span><span><strong>Checkout securely</strong><small>Enter delivery details and complete eligible payments through PayChangu.</small></span></div>
+<p class="free">Creating an account is free.</p>
+</div>
+<div class="guide">
 <p class="intro">Welcome to RIANDERBLOG. Follow these steps to place an order, make payment and keep track of your delivery.</p>
 <div class="steps">
 <article class="step"><div class="number">1</div><div><h2>Create an account or sign in</h2><p>Use your email address to register or sign in. Your account keeps your cart, orders and delivery updates together.</p></div></article>
@@ -50,6 +77,7 @@ h1{font-size:clamp(24px,5vw,34px);margin:7px 0 5px;line-height:1.15}
 </div>
 <div class="note"><strong>Need help?</strong> Keep the phone number you provide at checkout active so the marketplace team can contact you about your order or delivery.</div>
 <div class="actions"><h2>Ready to shop?</h2><p>Create your free account or sign in to continue to the product marketplace.</p><div class="buttons"><a class="btn btn-primary" id="createAccount" href="./account.html?mode=signup">Create Account</a><a class="btn btn-secondary" id="signIn" href="./account.html?mode=signin">Sign In</a></div></div>
+</div>
 </section>
 <footer class="footer">RIANDERBLOG Marketplace · Your shopping journey starts here.</footer>
 </main>
