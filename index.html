@@ -108,7 +108,7 @@ var STAFF_LABELS = window.STAFF_LABELS;
   if(!data?.session){
    const next=window.location.hash==="#cart"?"checkout":"home";
    localStorage.setItem("rianderblog_auth_next",next);
-   window.location.replace("./account.html?mode=signup&next="+encodeURIComponent(next));
+   window.location.replace("./how-to-order.html?next="+encodeURIComponent(next));
    return;
   }
   sessionStorage.removeItem("rianderblog_force_auth_entry");
